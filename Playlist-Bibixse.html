@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pemutar Musik & Video</title>
+  <script>
+    (function () {
+      const saved = localStorage.getItem("yt_playlist_theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f172a;
+      --accent-text: #ffffff;
+      --active-bg: #e2e8f0;
+      --active-border: #0f172a;
+      --stage-bg: #e2e8f0;
+      --placeholder-text: #475569;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1117;
+      --surface: #171a24;
+      --surface-2: #11141c;
+      --border: #262b3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f8fafc;
+      --accent-text: #0f172a;
+      --active-bg: #1e2433;
+      --active-border: #f8fafc;
+      --stage-bg: #0b0d12;
+      --placeholder-text: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px 14px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .theme-btn {
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .now-playing {
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--stage-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+    .placeholder-text {
+      color: var(--placeholder-text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: center;
+      padding: 16px;
+    }
+    .stage-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .shield-group { display: none; }
+    .shield-group.active { display: block; }
+
+    .shield-top-left {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 53%;
+      height: 26%;
+      z-index: 2;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .shield-top-right {
+      position: absolute;
+      top: 0;
+      left: 65%;
+      right: 0;
+      height: 26%;
+      z-index: 2;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .shield-mid-upper {
+      position: absolute;
+      top: 26%;
+      left: 0;
+      right: 0;
+      height: 16%;
+      z-index: 2;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .shield-pause-left {
+      position: absolute;
+      top: 42%;
+      left: 0;
+      width: 44%;
+      height: 24%;
+      z-index: 2;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .shield-pause-right {
+      position: absolute;
+      top: 42%;
+      left: 56%;
+      right: 0;
+      height: 24%;
+      z-index: 2;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .shield-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 34%;
+      z-index: 2;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    .volume-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vol-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .vol-slider {
+      flex: 1;
+      min-width: 90px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .vol-val {
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-width: 42px;
+      text-align: right;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    @keyframes slideUpItem {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .track-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: slideUpItem 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .track-item.active {
+      border-color: var(--active-border);
+      background: var(--active-bg);
+    }
+    .track-title {
+      font-weight: 500;
+      font-size: 0.96rem;
+      flex: 1;
+      min-width: 180px;
+    }
+    .track-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-play {
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-link {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Daftar Lagu / Video</h1>
+      <button id="themeToggleBtn" class="theme-btn" type="button">Tema: Putih</button>
+    </div>
+
+    <div class="player-card">
+      <div id="nowPlaying" class="now-playing">Pilih tombol Putar pada daftar lagu di bawah</div>
+
+      <div id="stageWrap" class="stage-wrap">
+        <div id="placeholderText" class="placeholder-text">Belum ada lagu diputar</div>
+
+        <div id="shieldGroup" class="shield-group">
+          <div class="shield-top-left"></div>
+          <div class="shield-top-right"></div>
+          <div class="shield-mid-upper"></div>
+          <div class="shield-pause-left"></div>
+          <div class="shield-pause-right"></div>
+          <div class="shield-bottom"></div>
+        </div>
+      </div>
+
+      <div class="volume-box">
+        <button id="volDownBtn" class="vol-btn" type="button" title="Kecilkan volume">−</button>
+        <input id="volSlider" class="vol-slider" type="range" min="0" max="100" step="5" value="100" aria-label="Atur volume" />
+        <button id="volUpBtn" class="vol-btn" type="button" title="Besarkan volume">+</button>
+        <span id="volValue" class="vol-val">100%</span>
+      </div>
+    </div>
+
+    <div id="trackList" class="track-list">Memuat daftar lagu dari database...</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore, collection, query, orderBy, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAtfFwtQaehNHl5Q1wa0qGuZ5p7RuTCKcU",
+      authDomain: "playlist-95bc2.firebaseapp.com",
+      projectId: "playlist-95bc2",
+      storageBucket: "playlist-95bc2.firebasestorage.app",
+      messagingSenderId: "83882584402",
+      appId: "1:83882584402:web:ae08f6180e5deff46fb28b",
+      measurementId: "G-CGQKSJ275J"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const colRef = collection(db, "playlist_items");
+
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const nowPlaying = document.getElementById("nowPlaying");
+    const stageWrap = document.getElementById("stageWrap");
+    const placeholderText = document.getElementById("placeholderText");
+    const shieldGroup = document.getElementById("shieldGroup");
+    const trackList = document.getElementById("trackList");
+    const volDownBtn = document.getElementById("volDownBtn");
+    const volUpBtn = document.getElementById("volUpBtn");
+    const volSlider = document.getElementById("volSlider");
+    const volValue = document.getElementById("volValue");
+
+    function applyTheme(theme) {
+      const next = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("yt_playlist_theme", next);
+      themeToggleBtn.textContent = next === "dark" ? "Tema: Hitam" : "Tema: Putih";
+    }
+
+    const savedTheme = localStorage.getItem("yt_playlist_theme") || "light";
+    applyTheme(savedTheme);
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    let activeVideoId = null;
+    let currentIframe = null;
+    let currentVolume = 100;
+
+    function postToYT(func, args = []) {
+      if (!currentIframe || !currentIframe.contentWindow) return;
+      currentIframe.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func, args }),
+        "*"
+      );
+    }
+
+    function setVolume(vol) {
+      const clamped = Math.max(0, Math.min(100, Number(vol)));
+      currentVolume = clamped;
+      volSlider.value = String(clamped);
+      volValue.textContent = `${clamped}%`;
+
+      if (clamped === 0) {
+        postToYT("mute");
+      } else {
+        postToYT("unMute");
+        postToYT("setVolume", [clamped]);
+      }
+    }
+
+    volDownBtn.addEventListener("click", () => setVolume(currentVolume - 10));
+    volUpBtn.addEventListener("click", () => setVolume(currentVolume + 10));
+    volSlider.addEventListener("input", (e) => setVolume(e.target.value));
+
+    function playTrack(videoId, title) {
+      activeVideoId = videoId;
+      nowPlaying.textContent = `Sedang diputar: ${title}`;
+      placeholderText.style.display = "none";
+      shieldGroup.classList.add("active");
+
+      const oldIframe = stageWrap.querySelector("iframe");
+      if (oldIframe) oldIframe.remove();
+
+      const originParam = window.location.origin && window.location.origin.startsWith("http")
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : "";
+
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1${originParam}`;
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.addEventListener("load", () => {
+        setTimeout(() => setVolume(currentVolume), 400);
+      });
+      stageWrap.insertBefore(iframe, shieldGroup);
+      currentIframe = iframe;
+
+      document.querySelectorAll(".track-item").forEach((row) => {
+        const isCurrent = row.dataset.videoId === videoId;
+        row.classList.toggle("active", isCurrent);
+        const playBtn = row.querySelector(".btn-play");
+        if (playBtn) {
+          playBtn.textContent = isCurrent ? "Diputar" : "Putar";
+        }
+      });
+    }
+
+    function getCreatedMs(item) {
+      if (item.createdAt && typeof item.createdAt.toMillis === "function") {
+        return item.createdAt.toMillis();
+      }
+      if (typeof item.createdAtMs === "number") {
+        return item.createdAtMs;
+      }
+      return 0;
+    }
+
+    function sortDocs(snapshot) {
+      const arr = [];
+      snapshot.forEach((docSnap) => {
+        arr.push({ id: docSnap.id, ...docSnap.data() });
+      });
+      arr.sort((a, b) => {
+        const hasOrderA = typeof a.order === "number" && Number.isFinite(a.order);
+        const hasOrderB = typeof b.order === "number" && Number.isFinite(b.order);
+        if (hasOrderA && hasOrderB && a.order !== b.order) {
+          return a.order - b.order;
+        }
+        if (hasOrderA && !hasOrderB) return -1;
+        if (!hasOrderA && hasOrderB) return 1;
+        const msDiff = getCreatedMs(a) - getCreatedMs(b);
+        if (msDiff !== 0) return msDiff;
+        return a.id.localeCompare(b.id);
+      });
+      return arr;
+    }
+
+    const q = query(colRef, orderBy("createdAt", "asc"));
+    onSnapshot(q, (snapshot) => {
+      if (snapshot.empty) {
+        trackList.innerHTML = `<div style="color:var(--muted);">Playlist kosong.</div>`;
+        nowPlaying.textContent = "Belum ada lagu";
+        return;
+      }
+
+      const items = sortDocs(snapshot);
+      trackList.innerHTML = "";
+      items.forEach((item, idx) => {
+        const title = item.title || item.videoId || "Judul tidak tersedia";
+        const videoId = item.videoId;
+        const noUrut = idx + 1;
+        const ytUrl = item.url || `https://www.youtube.com/watch?v=${videoId}`;
+
+        const row = document.createElement("div");
+        row.className = "track-item" + (videoId === activeVideoId ? " active" : "");
+        row.dataset.videoId = videoId;
+        row.style.animationDelay = `${Math.min(idx * 55, 440)}ms`;
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "track-title";
+        titleEl.textContent = `${noUrut}. ${title}`;
+
+        const actions = document.createElement("div");
+        actions.className = "track-actions";
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "btn-play";
+        playBtn.textContent = videoId === activeVideoId ? "Diputar" : "Putar";
+        playBtn.addEventListener("click", () => playTrack(videoId, title));
+
+        const openLinkBtn = document.createElement("a");
+        openLinkBtn.className = "btn-link";
+        openLinkBtn.href = ytUrl;
+        openLinkBtn.target = "_blank";
+        openLinkBtn.rel = "noopener noreferrer";
+        openLinkBtn.textContent = "Buka Link";
+
+        actions.append(playBtn, openLinkBtn);
+        row.append(titleEl, actions);
+        trackList.appendChild(row);
+      });
+    }, (err) => {
+      trackList.innerHTML = `<div style="color:#dc2626;">Gagal memuat playlist: ${err.message}</div>`;
+    });
+  </script>
+</body>
+</html>
