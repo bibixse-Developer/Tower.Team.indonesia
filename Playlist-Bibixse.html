@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pemutar Musik & Video</title>
+  <title>Playlist Bibixse</title>
   <script>
     (function () {
       const saved = localStorage.getItem("yt_playlist_theme");
@@ -288,15 +288,15 @@
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>Daftar Lagu / Video</h1>
-      <button id="themeToggleBtn" class="theme-btn" type="button">Tema: Putih</button>
+      <h1>Playlist Bibixse</h1>
+      <button id="themeToggleBtn" class="theme-btn" type="button">Putih</button>
     </div>
 
     <div class="player-card">
-      <div id="nowPlaying" class="now-playing">Pilih tombol Putar pada daftar lagu di bawah</div>
+      <div id="nowPlaying" class="now-playing">Pilih Playlist Yg Kamu Mau</div>
 
       <div id="stageWrap" class="stage-wrap">
-        <div id="placeholderText" class="placeholder-text">Belum ada lagu diputar</div>
+        <div id="placeholderText" class="placeholder-text">Belum ada yg diputar</div>
 
         <div id="shieldGroup" class="shield-group">
           <div class="shield-top-left"></div>
@@ -316,7 +316,7 @@
       </div>
     </div>
 
-    <div id="trackList" class="track-list">Memuat daftar lagu dari database...</div>
+    <div id="trackList" class="track-list">Loading</div>
   </div>
 
   <script type="module">
@@ -354,7 +354,7 @@
       const next = theme === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem("yt_playlist_theme", next);
-      themeToggleBtn.textContent = next === "dark" ? "Tema: Hitam" : "Tema: Putih";
+      themeToggleBtn.textContent = next === "dark" ? "🌙" : "🔆";
     }
 
     const savedTheme = localStorage.getItem("yt_playlist_theme") || "light";
