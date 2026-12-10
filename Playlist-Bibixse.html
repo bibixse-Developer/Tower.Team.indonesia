@@ -29,6 +29,9 @@
       --hl-bg: rgba(15, 23, 42, 0.11);
       --hl-border: rgba(15, 23, 42, 0.24);
       --hl-text: #0f172a;
+      --press-ring: rgba(15, 23, 42, 0.22);
+      --vol-pct: 100%;
+      --seek-pct: 0%;
     }
 
     html[data-theme="dark"] {
@@ -47,6 +50,7 @@
       --hl-bg: rgba(248, 250, 252, 0.16);
       --hl-border: rgba(248, 250, 252, 0.28);
       --hl-text: #f8fafc;
+      --press-ring: rgba(248, 250, 252, 0.26);
     }
 
     * { box-sizing: border-box; }
@@ -56,7 +60,7 @@
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       padding: 20px 14px;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background 0.35s ease, color 0.35s ease;
     }
     .wrap { max-width: 880px; margin: 0 auto; }
     .top {
@@ -69,22 +73,64 @@
     }
     h1 { font-size: 1.25rem; margin: 0; }
     p { font-size: 0.10rem; margin: 0; }
+
+    @keyframes themeIconPop {
+      0% {
+        transform: scale(0.75) rotate(-75deg);
+        opacity: 0.45;
+      }
+      65% {
+        transform: scale(1.14) rotate(12deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
     .theme-btn {
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       font-weight: 600;
-      padding: 8px 12px;
+      padding: 8px 13px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--surface);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition:
+        background 0.35s ease,
+        color 0.35s ease,
+        border-color 0.35s ease,
+        transform 0.14s ease,
+        box-shadow 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
     }
+    .theme-btn:hover {
+      background: var(--surface-2);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    .theme-btn:active {
+      transform: scale(0.92);
+    }
+    .theme-icon {
+      display: inline-block;
+      line-height: 1;
+    }
+    .theme-icon.animating {
+      animation: themeIconPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .player-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 18px;
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
     .now-playing {
       font-weight: 600;
@@ -102,7 +148,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.2s ease;
+      transition: background 0.35s ease;
     }
     .placeholder-text {
       color: var(--placeholder-text);
@@ -183,8 +229,18 @@
       background: transparent;
       pointer-events: auto;
     }
+    .shield-vol-block {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 22%;
+      height: 14%;
+      z-index: 3;
+      background: transparent;
+      pointer-events: auto;
+    }
 
-    .volume-box {
+    .timeline-box {
       margin-top: 12px;
       padding: 10px 12px;
       border-radius: 10px;
@@ -193,6 +249,87 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+    .time-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      min-width: 36px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .seek-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      min-width: 80px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--seek-pct),
+        var(--border) var(--seek-pct),
+        var(--border) 100%
+      );
+      outline: none;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .seek-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.35s ease, border-color 0.35s ease;
+    }
+    .seek-slider::-webkit-slider-thumb:hover,
+    .seek-slider:active::-webkit-slider-thumb {
+      transform: scale(1.18);
+    }
+    .seek-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.35s ease, border-color 0.35s ease;
+    }
+
+    @keyframes volValuePop {
+      0% {
+        transform: scale(0.82);
+        opacity: 0.65;
+      }
+      65% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .volume-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
     .vol-btn {
       width: 34px;
@@ -208,12 +345,60 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition:
+        background 0.35s ease,
+        color 0.35s ease,
+        border-color 0.35s ease,
+        transform 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vol-btn:active {
+      transform: scale(0.88);
+      background: var(--active-bg);
     }
     .vol-slider {
+      -webkit-appearance: none;
+      appearance: none;
       flex: 1;
       min-width: 90px;
-      accent-color: var(--accent);
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--vol-pct),
+        var(--border) var(--vol-pct),
+        var(--border) 100%
+      );
+      outline: none;
       cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.35s ease, border-color 0.35s ease;
+    }
+    .vol-slider::-webkit-slider-thumb:hover,
+    .vol-slider:active::-webkit-slider-thumb {
+      transform: scale(1.18);
+    }
+    .vol-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.35s ease, border-color 0.35s ease;
     }
     .vol-val {
       font-size: 0.85rem;
@@ -222,6 +407,14 @@
       text-align: right;
       color: var(--muted);
       flex-shrink: 0;
+      display: inline-block;
+      transition: color 0.25s ease;
+    }
+    .vol-val.muted-zero {
+      color: var(--text);
+    }
+    .vol-val.animating {
+      animation: volValuePop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .media-controls {
@@ -242,7 +435,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.1s ease, background 0.15s ease;
+      transition: transform 0.1s ease, background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
       -webkit-tap-highlight-color: transparent;
     }
     .icon-ctrl-btn:active {
@@ -264,6 +457,7 @@
       background: var(--surface);
       color: var(--text);
       font-size: 0.94rem;
+      transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
     }
     .search-input::placeholder {
       color: var(--muted);
@@ -306,6 +500,33 @@
       }
     }
 
+    @keyframes trackBorderPulse {
+      0% {
+        box-shadow: 0 0 0 0 var(--press-ring);
+        transform: scale(0.99);
+      }
+      55% {
+        box-shadow: 0 0 0 6px rgba(15, 23, 42, 0);
+        transform: scale(1.005);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(15, 23, 42, 0);
+        transform: scale(1);
+      }
+    }
+
+    @keyframes playBtnBounce {
+      0% {
+        transform: scale(0.9);
+      }
+      60% {
+        transform: scale(1.08);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
     .track-list {
       display: flex;
       flex-direction: column;
@@ -323,6 +544,20 @@
       flex-wrap: wrap;
       opacity: 0;
       animation: slideUpItem 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition:
+        background 0.35s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .track-item:active {
+      border-color: var(--active-border);
+    }
+    .track-item.pressed {
+      border-color: var(--active-border);
+      animation:
+        slideUpItem 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        trackBorderPulse 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .track-item.active {
       border-color: var(--active-border);
@@ -349,6 +584,29 @@
       font-weight: 600;
       cursor: pointer;
       font-size: 0.85rem;
+      transition:
+        background 0.35s ease,
+        color 0.35s ease,
+        transform 0.12s ease,
+        box-shadow 0.2s ease,
+        opacity 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-play:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+    .btn-play:active:not(:disabled) {
+      transform: scale(0.91);
+    }
+    .btn-play:disabled {
+      opacity: 0.72;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+    .btn-play.pulsing {
+      animation: playBtnBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .btn-link {
       padding: 8px 12px;
@@ -361,6 +619,21 @@
       text-decoration: none;
       display: inline-flex;
       align-items: center;
+      transition:
+        background 0.35s ease,
+        color 0.35s ease,
+        border-color 0.25s ease,
+        transform 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-link:hover {
+      transform: translateY(-1px);
+      border-color: var(--active-border);
+    }
+    .btn-link:active {
+      transform: scale(0.92);
+      border-color: var(--active-border);
+      background: var(--active-bg);
     }
     .empty-msg {
       color: var(--muted);
@@ -374,7 +647,9 @@
     <div class="top">
       <h1>Playlist Bibixse</h1>
       <p>❗Salah Satu Playlist Ini Berpotensi Copyright.❗</p>
-      <button id="themeToggleBtn" class="theme-btn" type="button">🔆</button>
+      <button id="themeToggleBtn" class="theme-btn" type="button" aria-label="Ganti tema">
+        <span id="themeIcon" class="theme-icon">🔆</span>
+      </button>
     </div>
 
     <div class="player-card">
@@ -390,7 +665,14 @@
           <div class="shield-pause-left"></div>
           <div class="shield-pause-right"></div>
           <div class="shield-bottom"></div>
+          <div class="shield-vol-block"></div>
         </div>
+      </div>
+
+      <div class="timeline-box">
+        <span id="currentTimeText" class="time-label">0:00</span>
+        <input id="seekSlider" class="seek-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Posisi waktu video" />
+        <span id="durationTimeText" class="time-label">0:00</span>
       </div>
 
       <div class="volume-box">
@@ -433,7 +715,7 @@
   </div>
 
   <script>
-    let ytApiReady = true;
+    let ytApiReady = false;
     let pendingPlayArgs = null;
 
     const ytTag = document.createElement("script");
@@ -471,6 +753,7 @@
     const colRef = collection(db, "playlist_items");
 
     const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const themeIcon = document.getElementById("themeIcon");
     const nowPlaying = document.getElementById("nowPlaying");
     const stageWrap = document.getElementById("stageWrap");
     const placeholderText = document.getElementById("placeholderText");
@@ -478,6 +761,9 @@
     const searchInput = document.getElementById("searchInput");
     const clearSearchBtn = document.getElementById("clearSearchBtn");
     const trackList = document.getElementById("trackList");
+    const currentTimeText = document.getElementById("currentTimeText");
+    const durationTimeText = document.getElementById("durationTimeText");
+    const seekSlider = document.getElementById("seekSlider");
     const volDownBtn = document.getElementById("volDownBtn");
     const volUpBtn = document.getElementById("volUpBtn");
     const volSlider = document.getElementById("volSlider");
@@ -486,31 +772,178 @@
     const replayBtn = document.getElementById("replayBtn");
     const forwardBtn = document.getElementById("forwardBtn");
 
-    function applyTheme(theme) {
+    function applyTheme(theme, animate = false) {
       const next = theme === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem("yt_playlist_theme", next);
-      themeToggleBtn.textContent = next === "dark" ? "🌙" : "🔆";
+      themeIcon.textContent = next === "dark" ? "🌙" : "🔆";
+
+      if (animate) {
+        themeIcon.classList.remove("animating");
+        void themeIcon.offsetWidth;
+        themeIcon.classList.add("animating");
+      }
     }
 
     const savedTheme = localStorage.getItem("yt_playlist_theme") || "light";
-    applyTheme(savedTheme);
+    applyTheme(savedTheme, false);
 
     themeToggleBtn.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme");
-      applyTheme(current === "dark" ? "light" : "dark");
+      applyTheme(current === "dark" ? "light" : "dark", true);
     });
 
     let activeVideoId = null;
     let ytPlayer = null;
-    let ytPlayerReady = true;
+    let ytPlayerReady = false;
     let currentVolume = 100;
     let allItems = [];
     let hasAdvancedForCurrentVideo = false;
+    let isScrubbingSeek = false;
+    let lockedSeekSec = null;
+    let seekCooldownUntil = 0;
+    let knownDurationSec = 0;
 
     let seekStreakCount = 0;
     let seekStreakDir = 0;
     let seekStreakResetTimer = null;
+
+    function formatTimeSec(sec) {
+      const total = Math.max(0, Math.floor(Number(sec) || 0));
+      const hrs = Math.floor(total / 3600);
+      const mins = Math.floor((total % 3600) / 60);
+      const secs = total % 60;
+      const padSecs = String(secs).padStart(2, "0");
+      if (hrs > 0) {
+        return `${hrs}:${String(mins).padStart(2, "0")}:${padSecs}`;
+      }
+      return `${mins}:${padSecs}`;
+    }
+
+    function getBestDuration() {
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.getDuration === "function") {
+        try {
+          const d = Number(ytPlayer.getDuration()) || 0;
+          if (d > 0) knownDurationSec = d;
+        } catch (_) {}
+      }
+      return knownDurationSec;
+    }
+
+    function syncSeekBarUI(nowSec, durationSec) {
+      const dur = Math.max(0, Number(durationSec) || 0);
+      const maxVal = dur > 0 ? Math.floor(dur) : Math.max(100, Math.floor(Number(nowSec) || 0));
+      const clampedNow = Math.max(0, Math.min(maxVal, Math.floor(Number(nowSec) || 0)));
+
+      seekSlider.max = String(maxVal);
+      seekSlider.value = String(clampedNow);
+
+      const pct = maxVal > 0 ? (clampedNow / maxVal) * 100 : 0;
+      seekSlider.style.setProperty("--seek-pct", `${Math.max(0, Math.min(100, pct))}%`);
+      currentTimeText.textContent = formatTimeSec(clampedNow);
+      durationTimeText.textContent = formatTimeSec(dur);
+    }
+
+    function commitSeek(targetSec) {
+      const dur = getBestDuration();
+      let clamped = Math.max(0, Math.floor(Number(targetSec) || 0));
+      if (dur > 0 && clamped > Math.max(0, Math.floor(dur) - 1)) {
+        clamped = Math.max(0, Math.floor(dur) - 1);
+      }
+
+      lockedSeekSec = clamped;
+      seekCooldownUntil = Date.now() + 950;
+      syncSeekBarUI(clamped, dur);
+
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.seekTo === "function") {
+        try {
+          ytPlayer.seekTo(clamped, true);
+          if (typeof ytPlayer.playVideo === "function") {
+            ytPlayer.playVideo();
+          }
+        } catch (_) {}
+      }
+    }
+
+    function refreshTimeline() {
+      if (!activeVideoId) {
+        syncSeekBarUI(0, 0);
+        return;
+      }
+
+      const dur = getBestDuration();
+      if (isScrubbingSeek) {
+        syncSeekBarUI(Number(seekSlider.value), dur);
+        return;
+      }
+
+      if (lockedSeekSec !== null && Date.now() < seekCooldownUntil) {
+        syncSeekBarUI(lockedSeekSec, dur);
+        return;
+      }
+
+      if (!ytPlayer || !ytPlayerReady || typeof ytPlayer.getCurrentTime !== "function") {
+        if (lockedSeekSec !== null) {
+          syncSeekBarUI(lockedSeekSec, dur);
+        }
+        return;
+      }
+
+      try {
+        const playerSec = Number(ytPlayer.getCurrentTime()) || 0;
+        if (lockedSeekSec !== null) {
+          if (Math.abs(playerSec - lockedSeekSec) <= 4) {
+            lockedSeekSec = null;
+          } else {
+            syncSeekBarUI(lockedSeekSec, dur);
+            return;
+          }
+        }
+        syncSeekBarUI(playerSec, dur);
+      } catch (_) {}
+    }
+
+    seekSlider.addEventListener("pointerdown", () => {
+      isScrubbingSeek = true;
+    });
+    seekSlider.addEventListener("touchstart", () => {
+      isScrubbingSeek = true;
+    }, { passive: true });
+
+    seekSlider.addEventListener("input", () => {
+      isScrubbingSeek = true;
+      const val = Number(seekSlider.value);
+      const dur = getBestDuration();
+      syncSeekBarUI(val, dur);
+    });
+
+    seekSlider.addEventListener("change", () => {
+      const target = Number(seekSlider.value);
+      isScrubbingSeek = false;
+      commitSeek(target);
+    });
+
+    function finishScrubFromPointer() {
+      if (!isScrubbingSeek) return;
+      isScrubbingSeek = false;
+      commitSeek(Number(seekSlider.value));
+    }
+
+    window.addEventListener("pointerup", finishScrubFromPointer);
+    window.addEventListener("touchend", finishScrubFromPointer, { passive: true });
+
+    setInterval(refreshTimeline, 400);
+
+    function triggerRowPress(row) {
+      if (!row) return;
+      row.classList.remove("pressed");
+      void row.offsetWidth;
+      row.classList.add("pressed");
+      clearTimeout(row._pressTimer);
+      row._pressTimer = setTimeout(() => {
+        row.classList.remove("pressed");
+      }, 450);
+    }
 
     function applyVolumeToPlayer(vol) {
       if (!ytPlayer || !ytPlayerReady) return;
@@ -524,22 +957,36 @@
       } catch (_) {}
     }
 
-    function setVolume(vol) {
+    function syncVolumeVisual(vol, animate = false) {
+      volSlider.value = String(vol);
+      volSlider.style.setProperty("--vol-pct", `${vol}%`);
+      volValue.textContent = `${vol}%`;
+      volValue.classList.toggle("muted-zero", vol === 0);
+
+      if (animate) {
+        volValue.classList.remove("animating");
+        void volValue.offsetWidth;
+        volValue.classList.add("animating");
+      }
+    }
+
+    function setVolume(vol, animate = true) {
       const clamped = Math.max(0, Math.min(100, Number(vol)));
+      const changed = clamped !== currentVolume;
       currentVolume = clamped;
-      volSlider.value = String(clamped);
-      volValue.textContent = `${clamped}%`;
+      syncVolumeVisual(clamped, animate && changed);
       applyVolumeToPlayer(clamped);
     }
 
-    volDownBtn.addEventListener("click", () => setVolume(currentVolume - 10));
-    volUpBtn.addEventListener("click", () => setVolume(currentVolume + 10));
-    volSlider.addEventListener("input", (e) => setVolume(e.target.value));
+    syncVolumeVisual(currentVolume, false);
+    syncSeekBarUI(0, 0);
+
+    volDownBtn.addEventListener("click", () => setVolume(currentVolume - 10, true));
+    volUpBtn.addEventListener("click", () => setVolume(currentVolume + 10, true));
+    volSlider.addEventListener("input", (e) => setVolume(e.target.value, true));
 
     function seekByStep(direction) {
-      if (!ytPlayer || !ytPlayerReady || typeof ytPlayer.getCurrentTime !== "function" || typeof ytPlayer.seekTo !== "function") {
-        return;
-      }
+      if (!activeVideoId) return;
 
       if (seekStreakDir === direction) {
         seekStreakCount += 1;
@@ -555,38 +1002,25 @@
       }, 750);
 
       const stepSeconds = Math.min(20, 5 * seekStreakCount);
+      let baseSec = lockedSeekSec !== null ? lockedSeekSec : Number(seekSlider.value) || 0;
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.getCurrentTime === "function" && lockedSeekSec === null) {
+        try {
+          baseSec = Number(ytPlayer.getCurrentTime()) || baseSec;
+        } catch (_) {}
+      }
 
-      try {
-        const nowSec = Number(ytPlayer.getCurrentTime()) || 0;
-        const durationSec = typeof ytPlayer.getDuration === "function" ? Number(ytPlayer.getDuration()) || 0 : 0;
-        let targetSec = nowSec + direction * stepSeconds;
-        if (targetSec < 0) targetSec = 0;
-        if (durationSec > 0 && targetSec > Math.max(0, durationSec - 0.5)) {
-          targetSec = Math.max(0, durationSec - 0.5);
-        }
-        ytPlayer.seekTo(targetSec, true);
-        if (typeof ytPlayer.playVideo === "function") {
-          ytPlayer.playVideo();
-        }
-      } catch (_) {}
+      commitSeek(baseSec + direction * stepSeconds);
     }
 
     rewindBtn.addEventListener("click", () => seekByStep(-1));
     forwardBtn.addEventListener("click", () => seekByStep(1));
 
     replayBtn.addEventListener("click", () => {
-      if (!ytPlayer || !ytPlayerReady) return;
+      if (!activeVideoId) return;
       hasAdvancedForCurrentVideo = false;
       seekStreakCount = 0;
       seekStreakDir = 0;
-      try {
-        if (typeof ytPlayer.seekTo === "function") {
-          ytPlayer.seekTo(0, true);
-        }
-        if (typeof ytPlayer.playVideo === "function") {
-          ytPlayer.playVideo();
-        }
-      } catch (_) {}
+      commitSeek(0);
     });
 
     function updateActiveRowUI() {
@@ -596,6 +1030,8 @@
         const playBtn = row.querySelector(".btn-play");
         if (playBtn) {
           playBtn.textContent = isCurrent ? "Diputar" : "Putar";
+          playBtn.disabled = isCurrent;
+          playBtn.setAttribute("aria-disabled", String(isCurrent));
         }
       });
     }
@@ -625,6 +1061,10 @@
       hasAdvancedForCurrentVideo = false;
       seekStreakCount = 0;
       seekStreakDir = 0;
+      lockedSeekSec = null;
+      seekCooldownUntil = 0;
+      knownDurationSec = 0;
+      syncSeekBarUI(0, 0);
       nowPlaying.textContent = `Sedang diputar: ${title}`;
       placeholderText.style.display = "none";
       shieldGroup.classList.add("active");
@@ -636,6 +1076,7 @@
           applyVolumeToPlayer(currentVolume);
           setTimeout(forcePlayCurrent, 200);
           setTimeout(forcePlayCurrent, 600);
+          setTimeout(refreshTimeline, 400);
           return;
         } catch (_) {}
       }
@@ -665,13 +1106,19 @@
                 event.target.unMute();
                 event.target.setVolume(currentVolume);
               }
+              if (lockedSeekSec !== null && typeof event.target.seekTo === "function") {
+                event.target.seekTo(lockedSeekSec, true);
+              }
               event.target.playVideo();
+              refreshTimeline();
             } catch (_) {}
           },
           onStateChange: (event) => {
             const endedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.ENDED) ?? 0;
             const cuedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.CUED) ?? 5;
             const pausedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.PAUSED) ?? 2;
+
+            refreshTimeline();
 
             if (event.data === cuedState && activeVideoId) {
               try { event.target.playVideo(); } catch (_) {}
@@ -696,6 +1143,7 @@
     window.__startYTPlayer = startYTPlayer;
 
     function playTrack(videoId, title) {
+      if (videoId === activeVideoId) return;
       activeVideoId = videoId;
       nowPlaying.textContent = `Sedang diputar: ${title}`;
       placeholderText.style.display = "none";
@@ -794,11 +1242,13 @@
         const title = item.displayTitle;
         const videoId = item.videoId;
         const ytUrl = item.url || `https://www.youtube.com/watch?v=${videoId}`;
+        const isCurrent = videoId === activeVideoId;
 
         const row = document.createElement("div");
-        row.className = "track-item" + (videoId === activeVideoId ? " active" : "");
+        row.className = "track-item" + (isCurrent ? " active" : "");
         row.dataset.videoId = videoId;
         row.style.animationDelay = `${Math.min(idx * 45, 360)}ms`;
+        row.addEventListener("pointerdown", () => triggerRowPress(row));
 
         const titleEl = document.createElement("div");
         titleEl.className = "track-title";
@@ -811,8 +1261,18 @@
         const playBtn = document.createElement("button");
         playBtn.type = "button";
         playBtn.className = "btn-play";
-        playBtn.textContent = videoId === activeVideoId ? "Diputar" : "Putar";
-        playBtn.addEventListener("click", () => playTrack(videoId, title));
+        playBtn.textContent = isCurrent ? "Diputar" : "Putar";
+        playBtn.disabled = isCurrent;
+        playBtn.setAttribute("aria-disabled", String(isCurrent));
+        playBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (videoId === activeVideoId) return;
+          triggerRowPress(row);
+          playBtn.classList.remove("pulsing");
+          void playBtn.offsetWidth;
+          playBtn.classList.add("pulsing");
+          playTrack(videoId, title);
+        });
 
         const openLinkBtn = document.createElement("a");
         openLinkBtn.className = "btn-link";
@@ -820,6 +1280,10 @@
         openLinkBtn.target = "_blank";
         openLinkBtn.rel = "noopener noreferrer";
         openLinkBtn.textContent = "Buka Link";
+        openLinkBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          triggerRowPress(row);
+        });
 
         actions.append(playBtn, openLinkBtn);
         row.append(titleEl, actions);
