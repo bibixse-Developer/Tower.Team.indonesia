@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Playlist Bibixse</title>
+  <title>Playlist Dari Bibixse</title>
   <script>
     (function () {
       const saved = localStorage.getItem("yt_playlist_theme");
@@ -26,6 +26,9 @@
       --active-border: #0f172a;
       --stage-bg: #e2e8f0;
       --placeholder-text: #475569;
+      --hl-bg: rgba(15, 23, 42, 0.11);
+      --hl-border: rgba(15, 23, 42, 0.24);
+      --hl-text: #0f172a;
     }
 
     html[data-theme="dark"] {
@@ -41,6 +44,9 @@
       --active-border: #f8fafc;
       --stage-bg: #0b0d12;
       --placeholder-text: #94a3b8;
+      --hl-bg: rgba(248, 250, 252, 0.16);
+      --hl-border: rgba(248, 250, 252, 0.28);
+      --hl-text: #f8fafc;
     }
 
     * { box-sizing: border-box; }
@@ -62,6 +68,7 @@
       flex-wrap: wrap;
     }
     h1 { font-size: 1.25rem; margin: 0; }
+    p { font-size: 0.10rem; margin: 0; }
     .theme-btn {
       color: var(--text);
       font-size: 0.9rem;
@@ -104,7 +111,8 @@
       text-align: center;
       padding: 16px;
     }
-    .stage-wrap iframe {
+    .stage-wrap iframe,
+    .stage-wrap > div:not(.shield-group):not(.placeholder-text) {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -216,6 +224,77 @@
       flex-shrink: 0;
     }
 
+    .media-controls {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .icon-ctrl-btn {
+      width: 42px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .icon-ctrl-btn:active {
+      transform: scale(0.93);
+      background: var(--active-bg);
+    }
+
+    .search-box {
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+    .clear-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+    .clear-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    mark.hl {
+      background: var(--hl-bg);
+      color: var(--hl-text);
+      border-bottom: 1.5px solid var(--hl-border);
+      border-radius: 4px;
+      padding: 1px 3px;
+      margin: 0 0.5px;
+      font-weight: 600;
+    }
+
     @keyframes slideUpItem {
       from {
         opacity: 0;
@@ -283,20 +362,26 @@
       display: inline-flex;
       align-items: center;
     }
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 6px 2px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
       <h1>Playlist Bibixse</h1>
-      <button id="themeToggleBtn" class="theme-btn" type="button">Putih</button>
+      <p>❗Salah Satu Playlist Ini Berpotensi Copyright.❗</p>
+      <button id="themeToggleBtn" class="theme-btn" type="button">🔆</button>
     </div>
 
     <div class="player-card">
-      <div id="nowPlaying" class="now-playing">Pilih Playlist Yg Kamu Mau</div>
+      <div id="nowPlaying" class="now-playing">Pilih Playlist Yang Kamu Mau</div>
 
       <div id="stageWrap" class="stage-wrap">
-        <div id="placeholderText" class="placeholder-text">Belum ada yg diputar</div>
+        <div id="placeholderText" class="placeholder-text">Belum ada Yang Di Putar</div>
 
         <div id="shieldGroup" class="shield-group">
           <div class="shield-top-left"></div>
@@ -314,10 +399,56 @@
         <button id="volUpBtn" class="vol-btn" type="button" title="Besarkan volume">+</button>
         <span id="volValue" class="vol-val">100%</span>
       </div>
+
+      <div class="media-controls">
+        <button id="rewindBtn" class="icon-ctrl-btn" type="button" aria-label="Mundur">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 19 2 12 11 5 11 19"></polygon>
+            <polygon points="22 19 13 12 22 5 22 19"></polygon>
+          </svg>
+        </button>
+
+        <button id="replayBtn" class="icon-ctrl-btn" type="button" aria-label="Puter ulang">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+
+        <button id="forwardBtn" class="icon-ctrl-btn" type="button" aria-label="Maju">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 19 22 12 13 5 13 19"></polygon>
+            <polygon points="2 19 11 12 2 5 2 19"></polygon>
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <div id="trackList" class="track-list">Loading</div>
+    <div class="search-box">
+      <input id="searchInput" class="search-input" type="text" placeholder="Cari" autocomplete="off" />
+      <button id="clearSearchBtn" class="clear-btn" type="button" title="Hapus pencarian">×</button>
+    </div>
+
+    <div id="trackList" class="track-list">Loading...</div>
   </div>
+
+  <script>
+    let ytApiReady = true;
+    let pendingPlayArgs = null;
+
+    const ytTag = document.createElement("script");
+    ytTag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(ytTag);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      if (pendingPlayArgs && typeof window.__startYTPlayer === "function") {
+        const { videoId, title } = pendingPlayArgs;
+        pendingPlayArgs = null;
+        window.__startYTPlayer(videoId, title);
+      }
+    };
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -344,11 +475,16 @@
     const stageWrap = document.getElementById("stageWrap");
     const placeholderText = document.getElementById("placeholderText");
     const shieldGroup = document.getElementById("shieldGroup");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
     const trackList = document.getElementById("trackList");
     const volDownBtn = document.getElementById("volDownBtn");
     const volUpBtn = document.getElementById("volUpBtn");
     const volSlider = document.getElementById("volSlider");
     const volValue = document.getElementById("volValue");
+    const rewindBtn = document.getElementById("rewindBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const forwardBtn = document.getElementById("forwardBtn");
 
     function applyTheme(theme) {
       const next = theme === "dark" ? "dark" : "light";
@@ -366,15 +502,26 @@
     });
 
     let activeVideoId = null;
-    let currentIframe = null;
+    let ytPlayer = null;
+    let ytPlayerReady = true;
     let currentVolume = 100;
+    let allItems = [];
+    let hasAdvancedForCurrentVideo = false;
 
-    function postToYT(func, args = []) {
-      if (!currentIframe || !currentIframe.contentWindow) return;
-      currentIframe.contentWindow.postMessage(
-        JSON.stringify({ event: "command", func, args }),
-        "*"
-      );
+    let seekStreakCount = 0;
+    let seekStreakDir = 0;
+    let seekStreakResetTimer = null;
+
+    function applyVolumeToPlayer(vol) {
+      if (!ytPlayer || !ytPlayerReady) return;
+      try {
+        if (vol === 0 && typeof ytPlayer.mute === "function") {
+          ytPlayer.mute();
+        } else {
+          if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+          if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(vol);
+        }
+      } catch (_) {}
     }
 
     function setVolume(vol) {
@@ -382,50 +529,184 @@
       currentVolume = clamped;
       volSlider.value = String(clamped);
       volValue.textContent = `${clamped}%`;
-
-      if (clamped === 0) {
-        postToYT("mute");
-      } else {
-        postToYT("unMute");
-        postToYT("setVolume", [clamped]);
-      }
+      applyVolumeToPlayer(clamped);
     }
 
     volDownBtn.addEventListener("click", () => setVolume(currentVolume - 10));
     volUpBtn.addEventListener("click", () => setVolume(currentVolume + 10));
     volSlider.addEventListener("input", (e) => setVolume(e.target.value));
 
-    function playTrack(videoId, title) {
-      activeVideoId = videoId;
-      nowPlaying.textContent = `Sedang diputar: ${title}`;
-      placeholderText.style.display = "none";
-      shieldGroup.classList.add("active");
+    function seekByStep(direction) {
+      if (!ytPlayer || !ytPlayerReady || typeof ytPlayer.getCurrentTime !== "function" || typeof ytPlayer.seekTo !== "function") {
+        return;
+      }
 
-      const oldIframe = stageWrap.querySelector("iframe");
-      if (oldIframe) oldIframe.remove();
+      if (seekStreakDir === direction) {
+        seekStreakCount += 1;
+      } else {
+        seekStreakDir = direction;
+        seekStreakCount = 1;
+      }
 
-      const originParam = window.location.origin && window.location.origin.startsWith("http")
-        ? `&origin=${encodeURIComponent(window.location.origin)}`
-        : "";
+      clearTimeout(seekStreakResetTimer);
+      seekStreakResetTimer = setTimeout(() => {
+        seekStreakCount = 0;
+        seekStreakDir = 0;
+      }, 750);
 
-      const iframe = document.createElement("iframe");
-      iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1&rel=0&playsinline=1${originParam}`;
-      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      iframe.allowFullscreen = true;
-      iframe.addEventListener("load", () => {
-        setTimeout(() => setVolume(currentVolume), 400);
-      });
-      stageWrap.insertBefore(iframe, shieldGroup);
-      currentIframe = iframe;
+      const stepSeconds = Math.min(20, 5 * seekStreakCount);
 
+      try {
+        const nowSec = Number(ytPlayer.getCurrentTime()) || 0;
+        const durationSec = typeof ytPlayer.getDuration === "function" ? Number(ytPlayer.getDuration()) || 0 : 0;
+        let targetSec = nowSec + direction * stepSeconds;
+        if (targetSec < 0) targetSec = 0;
+        if (durationSec > 0 && targetSec > Math.max(0, durationSec - 0.5)) {
+          targetSec = Math.max(0, durationSec - 0.5);
+        }
+        ytPlayer.seekTo(targetSec, true);
+        if (typeof ytPlayer.playVideo === "function") {
+          ytPlayer.playVideo();
+        }
+      } catch (_) {}
+    }
+
+    rewindBtn.addEventListener("click", () => seekByStep(-1));
+    forwardBtn.addEventListener("click", () => seekByStep(1));
+
+    replayBtn.addEventListener("click", () => {
+      if (!ytPlayer || !ytPlayerReady) return;
+      hasAdvancedForCurrentVideo = false;
+      seekStreakCount = 0;
+      seekStreakDir = 0;
+      try {
+        if (typeof ytPlayer.seekTo === "function") {
+          ytPlayer.seekTo(0, true);
+        }
+        if (typeof ytPlayer.playVideo === "function") {
+          ytPlayer.playVideo();
+        }
+      } catch (_) {}
+    });
+
+    function updateActiveRowUI() {
       document.querySelectorAll(".track-item").forEach((row) => {
-        const isCurrent = row.dataset.videoId === videoId;
+        const isCurrent = row.dataset.videoId === activeVideoId;
         row.classList.toggle("active", isCurrent);
         const playBtn = row.querySelector(".btn-play");
         if (playBtn) {
           playBtn.textContent = isCurrent ? "Diputar" : "Putar";
         }
       });
+    }
+
+    function forcePlayCurrent() {
+      if (!ytPlayer || !ytPlayerReady) return;
+      try {
+        applyVolumeToPlayer(currentVolume);
+        if (typeof ytPlayer.playVideo === "function") {
+          ytPlayer.playVideo();
+        }
+      } catch (_) {}
+    }
+
+    function playNextTrack() {
+      if (allItems.length === 0) return;
+      const currentIndex = allItems.findIndex((item) => item.videoId === activeVideoId);
+      const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % allItems.length;
+      const nextItem = allItems[nextIndex];
+      if (!nextItem) return;
+      const nextTitle = nextItem.title || nextItem.videoId || "Judul tidak tersedia";
+      playTrack(nextItem.videoId, nextTitle);
+    }
+
+    function startYTPlayer(videoId, title) {
+      activeVideoId = videoId;
+      hasAdvancedForCurrentVideo = false;
+      seekStreakCount = 0;
+      seekStreakDir = 0;
+      nowPlaying.textContent = `Sedang diputar: ${title}`;
+      placeholderText.style.display = "none";
+      shieldGroup.classList.add("active");
+      updateActiveRowUI();
+
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === "function") {
+        try {
+          ytPlayer.loadVideoById({ videoId });
+          applyVolumeToPlayer(currentVolume);
+          setTimeout(forcePlayCurrent, 200);
+          setTimeout(forcePlayCurrent, 600);
+          return;
+        } catch (_) {}
+      }
+
+      ytPlayerReady = false;
+      const oldHost = document.getElementById("ytPlayerHost");
+      if (!oldHost) {
+        const host = document.createElement("div");
+        host.id = "ytPlayerHost";
+        stageWrap.insertBefore(host, shieldGroup);
+      }
+
+      ytPlayer = new window.YT.Player("ytPlayerHost", {
+        videoId,
+        playerVars: {
+          autoplay: 1,
+          rel: 0,
+          playsinline: 1
+        },
+        events: {
+          onReady: (event) => {
+            ytPlayerReady = true;
+            try {
+              if (currentVolume === 0) {
+                event.target.mute();
+              } else {
+                event.target.unMute();
+                event.target.setVolume(currentVolume);
+              }
+              event.target.playVideo();
+            } catch (_) {}
+          },
+          onStateChange: (event) => {
+            const endedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.ENDED) ?? 0;
+            const cuedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.CUED) ?? 5;
+            const pausedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.PAUSED) ?? 2;
+
+            if (event.data === cuedState && activeVideoId) {
+              try { event.target.playVideo(); } catch (_) {}
+            }
+
+            if (event.data === pausedState && hasAdvancedForCurrentVideo) {
+              hasAdvancedForCurrentVideo = false;
+              setTimeout(() => {
+                try { event.target.playVideo(); } catch (_) {}
+              }, 200);
+            }
+
+            if (event.data === endedState && !hasAdvancedForCurrentVideo) {
+              hasAdvancedForCurrentVideo = true;
+              playNextTrack();
+            }
+          }
+        }
+      });
+    }
+
+    window.__startYTPlayer = startYTPlayer;
+
+    function playTrack(videoId, title) {
+      activeVideoId = videoId;
+      nowPlaying.textContent = `Sedang diputar: ${title}`;
+      placeholderText.style.display = "none";
+      shieldGroup.classList.add("active");
+      updateActiveRowUI();
+
+      if (!ytApiReady || !window.YT || !window.YT.Player) {
+        pendingPlayArgs = { videoId, title };
+        return;
+      }
+      startYTPlayer(videoId, title);
     }
 
     function getCreatedMs(item) {
@@ -458,30 +739,71 @@
       return arr;
     }
 
-    const q = query(colRef, orderBy("createdAt", "asc"));
-    onSnapshot(q, (snapshot) => {
-      if (snapshot.empty) {
-        trackList.innerHTML = `<div style="color:var(--muted);">Playlist kosong.</div>`;
-        nowPlaying.textContent = "Belum ada lagu";
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function appendHighlightedText(container, text, queryStr) {
+      if (!queryStr) {
+        container.appendChild(document.createTextNode(text));
+        return;
+      }
+      const regex = new RegExp(`(${escapeRegex(queryStr)})`, "gi");
+      const parts = text.split(regex);
+      parts.forEach((part) => {
+        if (!part) return;
+        if (part.toLowerCase() === queryStr.toLowerCase()) {
+          const mark = document.createElement("mark");
+          mark.className = "hl";
+          mark.textContent = part;
+          container.appendChild(mark);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
+    function renderTracks() {
+      const rawQuery = searchInput.value.trim();
+      const keyword = rawQuery.toLowerCase();
+      clearSearchBtn.classList.toggle("visible", keyword.length > 0);
+
+      if (allItems.length === 0) {
+        trackList.innerHTML = `<div class="empty-msg">Playlist kosong.</div>`;
+        nowPlaying.textContent = "Belum ada apa-apa";
         return;
       }
 
-      const items = sortDocs(snapshot);
+      const numbered = allItems.map((item, idx) => ({
+        ...item,
+        noUrut: idx + 1,
+        displayTitle: item.title || item.videoId || "Judul tidak tersedia"
+      }));
+
+      const filtered = keyword
+        ? numbered.filter((item) => item.displayTitle.toLowerCase().includes(keyword))
+        : numbered;
+
+      if (filtered.length === 0) {
+        trackList.innerHTML = `<div class="empty-msg">Tidak ada judul yang cocok dengan "${rawQuery}"</div>`;
+        return;
+      }
+
       trackList.innerHTML = "";
-      items.forEach((item, idx) => {
-        const title = item.title || item.videoId || "Judul tidak tersedia";
+      filtered.forEach((item, idx) => {
+        const title = item.displayTitle;
         const videoId = item.videoId;
-        const noUrut = idx + 1;
         const ytUrl = item.url || `https://www.youtube.com/watch?v=${videoId}`;
 
         const row = document.createElement("div");
         row.className = "track-item" + (videoId === activeVideoId ? " active" : "");
         row.dataset.videoId = videoId;
-        row.style.animationDelay = `${Math.min(idx * 55, 440)}ms`;
+        row.style.animationDelay = `${Math.min(idx * 45, 360)}ms`;
 
         const titleEl = document.createElement("div");
         titleEl.className = "track-title";
-        titleEl.textContent = `${noUrut}. ${title}`;
+        titleEl.appendChild(document.createTextNode(`${item.noUrut}. `));
+        appendHighlightedText(titleEl, title, rawQuery);
 
         const actions = document.createElement("div");
         actions.className = "track-actions";
@@ -503,6 +825,19 @@
         row.append(titleEl, actions);
         trackList.appendChild(row);
       });
+    }
+
+    searchInput.addEventListener("input", renderTracks);
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchInput.focus();
+      renderTracks();
+    });
+
+    const q = query(colRef, orderBy("createdAt", "asc"));
+    onSnapshot(q, (snapshot) => {
+      allItems = snapshot.empty ? [] : sortDocs(snapshot);
+      renderTracks();
     }, (err) => {
       trackList.innerHTML = `<div style="color:#dc2626;">Gagal memuat playlist: ${err.message}</div>`;
     });
