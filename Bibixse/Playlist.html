@@ -233,7 +233,6 @@
     .vol-val.muted-zero { color: var(--text); }
     .vol-val.animating { animation: volValuePop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
 
-    /* Media Controls dengan animasi geser & membesar untuk tombol Pause/Play */
     .media-controls {
       margin-top: 10px;
       display: flex;
@@ -258,10 +257,9 @@
     }
     .icon-ctrl-btn:active { transform: scale(0.92); }
 
-    /* Wrapper animasi geser */
     .pause-btn-slot {
       width: 0;
-      margin-left: -10px; /* mengimbangi gap 10px saat tersembunyi */
+      margin-left: -10px;
       opacity: 0;
       overflow: hidden;
       display: inline-flex;
@@ -425,7 +423,7 @@
     </div>
 
     <div class="search-box">
-      <input id="searchInput" class="search-input" type="text" placeholder="Cari" autocomplete="off" />
+      <input id="searchInput" class="search-input" type="text" placeholder="Cari judul atau no..." autocomplete="off" />
       <button id="clearSearchBtn" class="clear-btn" type="button" title="Hapus pencarian">×</button>
     </div>
 
@@ -1054,9 +1052,17 @@
       });
     }
 
+    function parseNumberQuery(rawQuery) {
+      const cleaned = rawQuery.trim().toLowerCase();
+      if (!cleaned) return null;
+      const match = cleaned.match(/^(?:#|no\.?\s*)?(\d+)$/);
+      return match ? match[1] : null;
+    }
+
     function renderTracks() {
       const rawQuery = searchInput.value.trim();
       const keyword = rawQuery.toLowerCase();
+      const numberQuery = parseNumberQuery(rawQuery);
       clearSearchBtn.classList.toggle("visible", keyword.length > 0);
       if (allItems.length === 0) {
         trackList.innerHTML = `<div class="empty-msg">Playlist kosong.</div>`;
@@ -1068,9 +1074,17 @@
         const cleanId = normalizeVideoId(item.videoId || item.url);
         return { ...item, cleanId, noUrut: idx + 1, displayTitle: item.title || cleanId || "Judul tidak tersedia" };
       });
-      const filtered = keyword ? numbered.filter((item) => item.displayTitle.toLowerCase().includes(keyword)) : numbered;
+      const filtered = keyword
+        ? numbered.filter((item) => {
+            const noStr = String(item.noUrut);
+            const matchTitle = item.displayTitle.toLowerCase().includes(keyword);
+            const matchExactNo = numberQuery !== null && noStr === numberQuery;
+            const matchPrefixNo = /^\d+$/.test(keyword) && noStr.startsWith(keyword);
+            return matchTitle || matchExactNo || matchPrefixNo;
+          })
+        : numbered;
       if (filtered.length === 0) {
-        trackList.innerHTML = `<div class="empty-msg">Tidak ada judul yang cocok dengan "${rawQuery}"</div>`;
+        trackList.innerHTML = `<div class="empty-msg">Tidak ada judul atau nomor yang cocok dengan "${rawQuery}"</div>`;
         return;
       }
       trackList.innerHTML = "";
@@ -1084,8 +1098,16 @@
         row.addEventListener("pointerdown", () => triggerRowPress(row));
         const titleEl = document.createElement("div");
         titleEl.className = "track-title";
-        titleEl.appendChild(document.createTextNode(`${item.noUrut}. `));
-        appendHighlightedText(titleEl, title, rawQuery);
+        const noText = `${item.noUrut}`;
+        const highlightNoQuery =
+          numberQuery !== null && noText === numberQuery
+            ? noText
+            : /^\d+$/.test(keyword) && noText.startsWith(keyword)
+              ? keyword
+              : "";
+        appendHighlightedText(titleEl, noText, highlightNoQuery);
+        titleEl.appendChild(document.createTextNode(". "));
+        appendHighlightedText(titleEl, title, highlightNoQuery ? "" : rawQuery);
         const actions = document.createElement("div");
         actions.className = "track-actions";
         const playBtn = document.createElement("button");
