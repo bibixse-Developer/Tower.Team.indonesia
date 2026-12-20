@@ -233,8 +233,76 @@
     .vol-val.muted-zero { color: var(--text); }
     .vol-val.animating { animation: volValuePop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
 
-    .media-controls { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .icon-ctrl-btn { width: 42px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    /* Media Controls dengan animasi geser & membesar untuk tombol Pause/Play */
+    .media-controls {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .icon-ctrl-btn {
+      width: 42px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.16s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+    .icon-ctrl-btn:active { transform: scale(0.92); }
+
+    /* Wrapper animasi geser */
+    .pause-btn-slot {
+      width: 0;
+      margin-left: -10px; /* mengimbangi gap 10px saat tersembunyi */
+      opacity: 0;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition:
+        width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        margin-left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.26s ease;
+    }
+    .pause-btn-slot.visible {
+      width: 42px;
+      margin-left: 0;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes pausePopIn {
+      0% { transform: scale(0.2); opacity: 0; }
+      65% { transform: scale(1.14); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pauseIconSwitch {
+      0% { transform: scale(0.7); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pause-btn-slot .icon-ctrl-btn {
+      transform: scale(0.2);
+      opacity: 0;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    }
+    .pause-btn-slot.visible .icon-ctrl-btn {
+      transform: scale(1);
+      opacity: 1;
+      animation: pausePopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pause-btn-slot .icon-ctrl-btn svg.icon-switching {
+      animation: pauseIconSwitch 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .search-box { margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
     .search-input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.94rem; }
@@ -319,6 +387,15 @@
                 <polygon points="22 19 13 12 22 5 22 19"></polygon>
               </svg>
             </button>
+
+            <div id="pauseBtnSlot" class="pause-btn-slot" aria-hidden="true">
+              <button id="pauseBtn" class="icon-ctrl-btn" type="button" aria-label="Jeda" title="Jeda">
+                <svg id="pauseBtnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="5" x2="8" y2="19"></line>
+                  <line x1="16" y1="5" x2="16" y2="19"></line>
+                </svg>
+              </button>
+            </div>
 
             <button id="replayBtn" class="icon-ctrl-btn" type="button" aria-label="Puter ulang">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -416,6 +493,9 @@
     const volSlider = document.getElementById("volSlider");
     const volValue = document.getElementById("volValue");
     const rewindBtn = document.getElementById("rewindBtn");
+    const pauseBtnSlot = document.getElementById("pauseBtnSlot");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const pauseBtnIcon = document.getElementById("pauseBtnIcon");
     const replayBtn = document.getElementById("replayBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
     const fullscreenIcon = document.getElementById("fullscreenIcon");
@@ -426,6 +506,33 @@
     let autoSkipInterval = null;
     const failedVideoIds = new Set();
     let consecutiveErrorSkips = 0;
+
+    let hasPlayedOnce = false;
+    let isCurrentlyPlaying = false;
+
+    function updatePauseButtonIcon(playing) {
+      isCurrentlyPlaying = playing;
+      pauseBtn.setAttribute("aria-label", playing ? "Jeda" : "Lanjutkan");
+      pauseBtn.title = playing ? "Jeda" : "Lanjutkan";
+      pauseBtnIcon.innerHTML = playing
+        ? `<line x1="8" y1="5" x2="8" y2="19"></line><line x1="16" y1="5" x2="16" y2="19"></line>`
+        : `<polygon points="6 4 20 12 6 20 6 4"></polygon>`;
+      pauseBtnIcon.classList.remove("icon-switching");
+      void pauseBtnIcon.offsetWidth;
+      pauseBtnIcon.classList.add("icon-switching");
+    }
+
+    function setPauseSlotVisible(visible) {
+      pauseBtnSlot.classList.toggle("visible", visible);
+      pauseBtnSlot.setAttribute("aria-hidden", String(!visible));
+    }
+
+    function resetPauseSlot() {
+      hasPlayedOnce = false;
+      isCurrentlyPlaying = false;
+      setPauseSlotVisible(false);
+      updatePauseButtonIcon(true);
+    }
 
     function clearAutoSkipTimers() {
       clearTimeout(autoSkipTimer);
@@ -463,6 +570,7 @@
 
     function showEmbedError(code, title, videoId) {
       clearAutoSkipTimers();
+      resetPauseSlot();
       if (videoId) failedVideoIds.add(videoId);
       consecutiveErrorSkips += 1;
 
@@ -521,6 +629,7 @@
     function setControlsVisible(visible) {
       playerControlsDrawer.classList.toggle("open", visible);
       playerControlsDrawer.setAttribute("aria-hidden", String(!visible));
+      if (!visible) resetPauseSlot();
     }
 
     function applyTheme(theme, animate = false) {
@@ -731,6 +840,18 @@
     }
 
     rewindBtn.addEventListener("click", () => seekByStep(-1));
+    pauseBtn.addEventListener("click", () => {
+      if (!ytPlayer || !ytPlayerReady) return;
+      try {
+        if (isCurrentlyPlaying) {
+          if (typeof ytPlayer.pauseVideo === "function") ytPlayer.pauseVideo();
+          updatePauseButtonIcon(false);
+        } else {
+          if (typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+          updatePauseButtonIcon(true);
+        }
+      } catch (_) {}
+    });
     forwardBtn.addEventListener("click", () => seekByStep(1));
     replayBtn.addEventListener("click", () => { if (!activeVideoId) return; hasAdvancedForCurrentVideo = false; commitSeek(0); });
 
@@ -790,6 +911,7 @@
       knownDurationSec = 0;
       syncSeekBarUI(0, 0);
       hideEmbedError();
+      resetPauseSlot();
       nowPlaying.textContent = `Sedang diputar: ${title}`;
       placeholderText.style.display = "none";
       shieldGroup.classList.add("active");
@@ -841,10 +963,23 @@
             const endedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.ENDED) ?? 0;
             const cuedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.CUED) ?? 5;
             const pausedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.PAUSED) ?? 2;
+
             refreshTimeline();
+
             if (event.data === playingState) {
               consecutiveErrorSkips = 0;
+              if (!hasPlayedOnce) {
+                hasPlayedOnce = true;
+                setPauseSlotVisible(true);
+              }
+              updatePauseButtonIcon(true);
+            } else if (event.data === pausedState) {
+              if (hasPlayedOnce) {
+                setPauseSlotVisible(true);
+                updatePauseButtonIcon(false);
+              }
             }
+
             if (event.data === cuedState && activeVideoId) try { event.target.playVideo(); } catch (_) {}
             if (event.data === pausedState && hasAdvancedForCurrentVideo) {
               hasAdvancedForCurrentVideo = false;
@@ -868,6 +1003,7 @@
       activeTitle = title;
       if (!fromErrorSkip) consecutiveErrorSkips = 0;
       hideEmbedError();
+      resetPauseSlot();
       nowPlaying.textContent = `Sedang diputar: ${title}`;
       placeholderText.style.display = "none";
       shieldGroup.classList.add("active");
