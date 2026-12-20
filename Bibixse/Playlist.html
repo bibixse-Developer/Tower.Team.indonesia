@@ -129,12 +129,13 @@
       background: var(--surface);
       border: 1px solid var(--glass-border);
       border-radius: 18px;
-      padding: 15px;
+      padding: 16px;
       margin-bottom: 18px;
       backdrop-filter: blur(20px) saturate(165%);
       -webkit-backdrop-filter: blur(20px) saturate(165%);
       box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
       transition: background 0.35s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+      isolation: isolate;
     }
     .player-card.idle { display: none; }
     .player-card.revealing {
@@ -142,22 +143,60 @@
       animation: playerCardReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .now-playing { font-weight: 600; margin-bottom: 10px; font-size: 0.98rem; color: var(--text); }
+    .now-playing { font-weight: 600; margin-bottom: 12px; font-size: 0.98rem; color: var(--text); }
     .stage-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: var(--stage-bg);
-      border: 2px solid rgba(var(--video-rgb), calc(0.75 * var(--video-glow-alpha)));
-      border-radius: 12px;
+      border: 1.5px solid rgba(var(--video-rgb), calc(0.45 * var(--video-glow-alpha)));
+      border-radius: 14px;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.35s ease, border-color 0.65s ease;
+      isolation: isolate;
+    }
+    html[data-theme="light"] .stage-wrap {
+      border-color: rgba(var(--video-rgb), calc(0.75 * var(--video-glow-alpha)));
+    }
+    .stage-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      z-index: -1;
+      border-radius: 26px;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(var(--video-rgb), calc(0.58 * var(--video-glow-alpha))) 52%,
+        rgba(var(--video-rgb), calc(0.26 * var(--video-glow-alpha))) 78%,
+        transparent 100%
+      );
+      filter: blur(26px);
+      opacity: var(--video-glow-alpha);
+      pointer-events: none;
+      transition: opacity 0.6s ease, background 0.6s ease;
+    }
+    html[data-theme="light"] .stage-wrap::after {
+      inset: -22px;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(var(--video-rgb), calc(0.84 * var(--video-glow-alpha))) 48%,
+        rgba(var(--video-rgb), calc(0.44 * var(--video-glow-alpha))) 76%,
+        transparent 100%
+      );
+      filter: blur(28px) saturate(1.45);
+    }
+    .stage-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow:
-        0 0 0 4px rgba(var(--video-rgb), calc(0.18 * var(--video-glow-alpha))),
-        0 0 32px 4px rgba(var(--video-rgb), calc(0.38 * var(--video-glow-alpha)));
-      transition: background 0.35s ease, border-color 0.55s ease, box-shadow 0.55s ease;
     }
     .stage-wrap:fullscreen,
     .stage-wrap:-webkit-full-screen {
@@ -167,9 +206,10 @@
       max-height: 100vh;
       aspect-ratio: auto;
       border-radius: 0;
-      box-shadow: none;
       background: #000000;
     }
+    .stage-wrap:fullscreen::after,
+    .stage-wrap:-webkit-full-screen::after { display: none; }
     .placeholder-text {
       color: var(--placeholder-text);
       font-size: 0.9rem;
@@ -196,8 +236,8 @@
     .embed-error-box.visible { display: flex; }
     .embed-countdown { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
     .embed-error-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .stage-wrap iframe,
-    .stage-wrap > div:not(.shield-group):not(.placeholder-text):not(.embed-error-box) {
+    .stage-inner iframe,
+    .stage-inner > div:not(.shield-group):not(.placeholder-text):not(.embed-error-box) {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -225,7 +265,7 @@
       transition: grid-template-rows 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease, margin-top 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .controls-drawer-inner { overflow: hidden; min-height: 0; }
-    .controls-drawer.open { grid-template-rows: 1fr; opacity: 1; margin-top: 12px; pointer-events: auto; transform: translateY(0) scale(1); }
+    .controls-drawer.open { grid-template-rows: 1fr; opacity: 1; margin-top: 14px; pointer-events: auto; transform: translateY(0) scale(1); }
     .controls-drawer .timeline-box,
     .controls-drawer .volume-box,
     .controls-drawer .media-controls { opacity: 0; transform: translateY(12px) scale(0.97); transition: opacity 0.34s ease, transform 0.44s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -431,26 +471,28 @@
       <div id="nowPlaying" class="now-playing">Pilih Playlist Yang Kamu Mau</div>
 
       <div id="stageWrap" class="stage-wrap">
-        <div id="placeholderText" class="placeholder-text">Belum ada Yang Di Putar</div>
+        <div class="stage-inner">
+          <div id="placeholderText" class="placeholder-text">Belum ada Yang Di Putar</div>
 
-        <div id="embedErrorBox" class="embed-error-box">
-          <div id="embedErrorMsg" class="placeholder-text" style="padding:0;">Video tidak bisa diputar di embed.</div>
-          <div id="embedCountdownText" class="embed-countdown"></div>
-          <div class="embed-error-actions">
-            <a id="embedFallbackLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube</a>
-            <button id="embedNextBtn" class="btn-play" type="button">Lagu Berikutnya</button>
-            <button id="embedCancelSkipBtn" class="btn-link" type="button">Batal Auto-Skip</button>
+          <div id="embedErrorBox" class="embed-error-box">
+            <div id="embedErrorMsg" class="placeholder-text" style="padding:0;">Video tidak bisa diputar di embed.</div>
+            <div id="embedCountdownText" class="embed-countdown"></div>
+            <div class="embed-error-actions">
+              <a id="embedFallbackLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube</a>
+              <button id="embedNextBtn" class="btn-play" type="button">Lagu Berikutnya</button>
+              <button id="embedCancelSkipBtn" class="btn-link" type="button">Batal Auto-Skip</button>
+            </div>
           </div>
-        </div>
 
-        <div id="shieldGroup" class="shield-group">
-          <div class="shield-top-left"></div>
-          <div class="shield-top-right"></div>
-          <div class="shield-mid-upper"></div>
-          <div class="shield-pause-left"></div>
-          <div class="shield-pause-right"></div>
-          <div class="shield-bottom"></div>
-          <div class="shield-vol-block"></div>
+          <div id="shieldGroup" class="shield-group">
+            <div class="shield-top-left"></div>
+            <div class="shield-top-right"></div>
+            <div class="shield-mid-upper"></div>
+            <div class="shield-pause-left"></div>
+            <div class="shield-pause-right"></div>
+            <div class="shield-bottom"></div>
+            <div class="shield-vol-block"></div>
+          </div>
         </div>
       </div>
 
@@ -562,6 +604,7 @@
     const playerCard = document.getElementById("playerCard");
     const nowPlaying = document.getElementById("nowPlaying");
     const stageWrap = document.getElementById("stageWrap");
+    const stageInner = stageWrap.querySelector(".stage-inner");
     const placeholderText = document.getElementById("placeholderText");
     const embedErrorBox = document.getElementById("embedErrorBox");
     const embedErrorMsg = document.getElementById("embedErrorMsg");
@@ -590,11 +633,52 @@
     const fullscreenIcon = document.getElementById("fullscreenIcon");
     const forwardBtn = document.getElementById("forwardBtn");
 
+    let lastGlowVideoId = null;
+
+    function boostRgbForLightTheme(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn);
+      const min = Math.min(rn, gn, bn);
+      const d = max - min;
+      let h = 0;
+      let l = (max + min) / 2;
+      let s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+
+      if (d !== 0) {
+        if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+        else if (max === gn) h = ((bn - rn) / d + 2) / 6;
+        else h = ((rn - gn) / d + 4) / 6;
+      }
+
+      s = Math.min(1, Math.max(0.68, s * 1.65 + 0.14));
+      l = Math.min(0.56, Math.max(0.36, l));
+
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h * 6) % 2) - 1));
+      const m = l - c / 2;
+      let r1 = 0, g1 = 0, b1 = 0;
+      const sector = Math.floor(h * 6) % 6;
+      if (sector === 0) { r1 = c; g1 = x; }
+      else if (sector === 1) { r1 = x; g1 = c; }
+      else if (sector === 2) { g1 = c; b1 = x; }
+      else if (sector === 3) { g1 = x; b1 = c; }
+      else if (sector === 4) { r1 = x; b1 = c; }
+      else { r1 = c; b1 = x; }
+
+      return [
+        Math.round((r1 + m) * 255),
+        Math.round((g1 + m) * 255),
+        Math.round((b1 + m) * 255)
+      ];
+    }
+
     function updateTrackBorderGlow(videoId) {
+      lastGlowVideoId = videoId || null;
       if (!videoId) {
         document.documentElement.style.setProperty("--video-glow-alpha", "0");
         return;
       }
+      const isLight = document.documentElement.getAttribute("data-theme") !== "dark";
       const url = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`;
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -614,7 +698,13 @@
             r += data[i]; g += data[i + 1]; b += data[i + 2]; n += 1;
           }
           if (n > 0) {
-            document.documentElement.style.setProperty("--video-rgb", `${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)}`);
+            let outR = Math.round(r / n);
+            let outG = Math.round(g / n);
+            let outB = Math.round(b / n);
+            if (isLight) {
+              [outR, outG, outB] = boostRgbForLightTheme(outR, outG, outB);
+            }
+            document.documentElement.style.setProperty("--video-rgb", `${outR}, ${outG}, ${outB}`);
             document.documentElement.style.setProperty("--video-glow-alpha", "1");
           }
         } catch (_) {
@@ -768,6 +858,7 @@
         void themeIcon.offsetWidth;
         themeIcon.classList.add("animating");
       }
+      if (lastGlowVideoId) updateTrackBorderGlow(lastGlowVideoId);
     }
 
     applyTheme(localStorage.getItem("yt_playlist_theme") || "light", false);
@@ -1061,7 +1152,7 @@
       if (!document.getElementById("ytPlayerHost")) {
         const host = document.createElement("div");
         host.id = "ytPlayerHost";
-        stageWrap.insertBefore(host, shieldGroup);
+        stageInner.insertBefore(host, shieldGroup);
       }
 
       ytPlayer = new window.YT.Player("ytPlayerHost", {
