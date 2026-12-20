@@ -142,9 +142,41 @@
       border-radius: 0;
       background: #000000;
     }
-    .placeholder-text { color: var(--placeholder-text); font-size: 0.9rem; font-weight: 500; text-align: center; padding: 16px; }
+    .placeholder-text {
+      color: var(--placeholder-text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: center;
+      padding: 16px;
+    }
+    .embed-error-box {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      background: var(--stage-bg);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .embed-error-box.visible { display: flex; }
+    .embed-countdown {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .embed-error-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
     .stage-wrap iframe,
-    .stage-wrap > div:not(.shield-group):not(.placeholder-text) {
+    .stage-wrap > div:not(.shield-group):not(.placeholder-text):not(.embed-error-box) {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -243,6 +275,16 @@
 
       <div id="stageWrap" class="stage-wrap">
         <div id="placeholderText" class="placeholder-text">Belum ada Yang Di Putar</div>
+
+        <div id="embedErrorBox" class="embed-error-box">
+          <div id="embedErrorMsg" class="placeholder-text" style="padding:0;">Video tidak bisa diputar di embed.</div>
+          <div id="embedCountdownText" class="embed-countdown"></div>
+          <div class="embed-error-actions">
+            <a id="embedFallbackLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube</a>
+            <button id="embedNextBtn" class="btn-play" type="button">Lagu Berikutnya</button>
+            <button id="embedCancelSkipBtn" class="btn-link" type="button">Batal Auto-Skip</button>
+          </div>
+        </div>
 
         <div id="shieldGroup" class="shield-group">
           <div class="shield-top-left"></div>
@@ -355,6 +397,12 @@
     const nowPlaying = document.getElementById("nowPlaying");
     const stageWrap = document.getElementById("stageWrap");
     const placeholderText = document.getElementById("placeholderText");
+    const embedErrorBox = document.getElementById("embedErrorBox");
+    const embedErrorMsg = document.getElementById("embedErrorMsg");
+    const embedCountdownText = document.getElementById("embedCountdownText");
+    const embedFallbackLink = document.getElementById("embedFallbackLink");
+    const embedNextBtn = document.getElementById("embedNextBtn");
+    const embedCancelSkipBtn = document.getElementById("embedCancelSkipBtn");
     const shieldGroup = document.getElementById("shieldGroup");
     const playerControlsDrawer = document.getElementById("playerControlsDrawer");
     const searchInput = document.getElementById("searchInput");
@@ -372,6 +420,95 @@
     const fullscreenBtn = document.getElementById("fullscreenBtn");
     const fullscreenIcon = document.getElementById("fullscreenIcon");
     const forwardBtn = document.getElementById("forwardBtn");
+
+    const AUTO_SKIP_SECONDS = 4;
+    let autoSkipTimer = null;
+    let autoSkipInterval = null;
+    const failedVideoIds = new Set();
+    let consecutiveErrorSkips = 0;
+
+    function clearAutoSkipTimers() {
+      clearTimeout(autoSkipTimer);
+      clearInterval(autoSkipInterval);
+      autoSkipTimer = null;
+      autoSkipInterval = null;
+    }
+
+    function normalizeVideoId(rawIdOrUrl) {
+      const val = String(rawIdOrUrl || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(val)) return val;
+      try {
+        const u = new URL(val);
+        if (u.hostname.includes("youtu.be")) {
+          const id = u.pathname.replace(/^\/+/, "").split("/")[0];
+          if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+        }
+        const vParam = u.searchParams.get("v");
+        if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam)) return vParam;
+        const parts = u.pathname.split("/").filter(Boolean);
+        const idx = parts.findIndex((p) => p === "shorts" || p === "embed" || p === "live");
+        if (idx !== -1 && parts[idx + 1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[idx + 1])) {
+          return parts[idx + 1];
+        }
+      } catch (_) {}
+      return val;
+    }
+
+    function hideEmbedError() {
+      clearAutoSkipTimers();
+      embedCountdownText.textContent = "";
+      embedCancelSkipBtn.style.display = "none";
+      embedErrorBox.classList.remove("visible");
+    }
+
+    function showEmbedError(code, title, videoId) {
+      clearAutoSkipTimers();
+      if (videoId) failedVideoIds.add(videoId);
+      consecutiveErrorSkips += 1;
+
+      const reason =
+        code === 101 || code === 150 || code === 153
+          ? "Embed diblokir oleh pemilik/label video"
+          : code === 100
+            ? "Video tidak ditemukan atau privat"
+            : `Gagal memuat player (kode ${code})`;
+
+      nowPlaying.textContent = `${reason}: ${title}`;
+      embedErrorMsg.textContent = `${reason}.`;
+      embedFallbackLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+      shieldGroup.classList.remove("active");
+      setControlsVisible(false);
+      syncSeekBarUI(0, 0);
+      embedErrorBox.classList.add("visible");
+
+      const totalTracks = allItems.length;
+      if (totalTracks > 1 && consecutiveErrorSkips < totalTracks) {
+        let remaining = AUTO_SKIP_SECONDS;
+        embedCountdownText.textContent = `Otomatis lanjut ke lagu berikutnya dalam ${remaining} detik...`;
+        embedCancelSkipBtn.style.display = "inline-flex";
+
+        autoSkipInterval = setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0) {
+            embedCountdownText.textContent = `Otomatis lanjut ke lagu berikutnya dalam ${remaining} detik...`;
+          }
+        }, 1000);
+
+        autoSkipTimer = setTimeout(() => {
+          clearAutoSkipTimers();
+          playNextTrack(true);
+        }, AUTO_SKIP_SECONDS * 1000);
+      } else {
+        embedCountdownText.textContent = "Auto-skip dihentikan (semua lagu di antrean ini gagal di-embed).";
+        embedCancelSkipBtn.style.display = "none";
+      }
+    }
+
+    embedCancelSkipBtn.addEventListener("click", () => {
+      clearAutoSkipTimers();
+      embedCountdownText.textContent = "Auto-skip dibatalkan. Silakan buka di YouTube atau pilih lagu lain.";
+      embedCancelSkipBtn.style.display = "none";
+    });
 
     function revealPlayerCard() {
       if (!playerCard.classList.contains("idle")) return;
@@ -456,7 +593,7 @@
     document.addEventListener("fullscreenchange", updateFullscreenButtonIcon);
     document.addEventListener("webkitfullscreenchange", updateFullscreenButtonIcon);
 
-    let activeVideoId = null, ytPlayer = null, ytPlayerReady = false, currentVolume = 100, allItems = [];
+    let activeVideoId = null, activeTitle = "", ytPlayer = null, ytPlayerReady = false, currentVolume = 100, allItems = [];
     let hasAdvancedForCurrentVideo = false, isScrubbingSeek = false, lockedSeekSec = null, seekCooldownUntil = 0, knownDurationSec = 0;
     let seekStreakCount = 0, seekStreakDir = 0, seekStreakResetTimer = null;
 
@@ -618,21 +755,41 @@
       } catch (_) {}
     }
 
-    function playNextTrack() {
+    function playNextTrack(fromErrorSkip = false) {
       if (allItems.length === 0) return;
-      const currentIndex = allItems.findIndex((item) => item.videoId === activeVideoId);
-      const nextItem = allItems[currentIndex === -1 ? 0 : (currentIndex + 1) % allItems.length];
-      if (!nextItem) return;
-      playTrack(nextItem.videoId, nextItem.title || nextItem.videoId || "Judul tidak tersedia");
+      const currentIndex = allItems.findIndex((item) => normalizeVideoId(item.videoId || item.url) === activeVideoId);
+      const startIdx = currentIndex === -1 ? 0 : (currentIndex + 1) % allItems.length;
+
+      let chosenItem = allItems[startIdx];
+      if (fromErrorSkip) {
+        for (let offset = 0; offset < allItems.length; offset += 1) {
+          const candidate = allItems[(startIdx + offset) % allItems.length];
+          const candId = normalizeVideoId(candidate.videoId || candidate.url);
+          if (!failedVideoIds.has(candId)) {
+            chosenItem = candidate;
+            break;
+          }
+        }
+      }
+
+      if (!chosenItem) return;
+      const nextId = normalizeVideoId(chosenItem.videoId || chosenItem.url);
+      playTrack(nextId, chosenItem.title || nextId || "Judul tidak tersedia", fromErrorSkip);
     }
 
-    function startYTPlayer(videoId, title) {
-      activeVideoId = videoId;
+    embedNextBtn.addEventListener("click", () => playNextTrack(false));
+
+    function startYTPlayer(videoId, title, fromErrorSkip = false) {
+      const cleanId = normalizeVideoId(videoId);
+      activeVideoId = cleanId;
+      activeTitle = title;
+      if (!fromErrorSkip) consecutiveErrorSkips = 0;
       hasAdvancedForCurrentVideo = false;
       lockedSeekSec = null;
       seekCooldownUntil = 0;
       knownDurationSec = 0;
       syncSeekBarUI(0, 0);
+      hideEmbedError();
       nowPlaying.textContent = `Sedang diputar: ${title}`;
       placeholderText.style.display = "none";
       shieldGroup.classList.add("active");
@@ -642,7 +799,7 @@
 
       if (ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === "function") {
         try {
-          ytPlayer.loadVideoById({ videoId });
+          ytPlayer.loadVideoById({ videoId: cleanId });
           applyVolumeToPlayer(currentVolume);
           setTimeout(forcePlayCurrent, 200);
           setTimeout(forcePlayCurrent, 600);
@@ -659,7 +816,7 @@
       }
 
       ytPlayer = new window.YT.Player("ytPlayerHost", {
-        videoId,
+        videoId: cleanId,
         playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
         events: {
           onReady: (event) => {
@@ -676,11 +833,18 @@
               refreshTimeline();
             } catch (_) {}
           },
+          onError: (event) => {
+            showEmbedError(event.data, activeTitle || cleanId, activeVideoId || cleanId);
+          },
           onStateChange: (event) => {
+            const playingState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.PLAYING) ?? 1;
             const endedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.ENDED) ?? 0;
             const cuedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.CUED) ?? 5;
             const pausedState = (window.YT && window.YT.PlayerState && window.YT.PlayerState.PAUSED) ?? 2;
             refreshTimeline();
+            if (event.data === playingState) {
+              consecutiveErrorSkips = 0;
+            }
             if (event.data === cuedState && activeVideoId) try { event.target.playVideo(); } catch (_) {}
             if (event.data === pausedState && hasAdvancedForCurrentVideo) {
               hasAdvancedForCurrentVideo = false;
@@ -688,7 +852,7 @@
             }
             if (event.data === endedState && !hasAdvancedForCurrentVideo) {
               hasAdvancedForCurrentVideo = true;
-              playNextTrack();
+              playNextTrack(false);
             }
           }
         }
@@ -697,9 +861,13 @@
 
     window.__startYTPlayer = startYTPlayer;
 
-    function playTrack(videoId, title) {
-      if (videoId === activeVideoId) return;
-      activeVideoId = videoId;
+    function playTrack(videoId, title, fromErrorSkip = false) {
+      const cleanId = normalizeVideoId(videoId);
+      if (!cleanId) return;
+      activeVideoId = cleanId;
+      activeTitle = title;
+      if (!fromErrorSkip) consecutiveErrorSkips = 0;
+      hideEmbedError();
       nowPlaying.textContent = `Sedang diputar: ${title}`;
       placeholderText.style.display = "none";
       shieldGroup.classList.add("active");
@@ -707,10 +875,10 @@
       setControlsVisible(true);
       updateActiveRowUI();
       if (!ytApiReady || !window.YT || !window.YT.Player) {
-        pendingPlayArgs = { videoId, title };
+        pendingPlayArgs = { videoId: cleanId, title, fromErrorSkip };
         return;
       }
-      startYTPlayer(videoId, title);
+      startYTPlayer(cleanId, title, fromErrorSkip);
     }
 
     function getCreatedMs(item) {
@@ -760,7 +928,10 @@
         setControlsVisible(false);
         return;
       }
-      const numbered = allItems.map((item, idx) => ({ ...item, noUrut: idx + 1, displayTitle: item.title || item.videoId || "Judul tidak tersedia" }));
+      const numbered = allItems.map((item, idx) => {
+        const cleanId = normalizeVideoId(item.videoId || item.url);
+        return { ...item, cleanId, noUrut: idx + 1, displayTitle: item.title || cleanId || "Judul tidak tersedia" };
+      });
       const filtered = keyword ? numbered.filter((item) => item.displayTitle.toLowerCase().includes(keyword)) : numbered;
       if (filtered.length === 0) {
         trackList.innerHTML = `<div class="empty-msg">Tidak ada judul yang cocok dengan "${rawQuery}"</div>`;
@@ -768,7 +939,7 @@
       }
       trackList.innerHTML = "";
       filtered.forEach((item, idx) => {
-        const title = item.displayTitle, videoId = item.videoId, ytUrl = item.url || `https://www.youtube.com/watch?v=${videoId}`;
+        const title = item.displayTitle, videoId = item.cleanId, ytUrl = item.url || `https://www.youtube.com/watch?v=${videoId}`;
         const isCurrent = videoId === activeVideoId;
         const row = document.createElement("div");
         row.className = "track-item" + (isCurrent ? " active" : "");
@@ -789,12 +960,12 @@
         playBtn.setAttribute("aria-disabled", String(isCurrent));
         playBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (videoId === activeVideoId) return;
+          if (videoId === activeVideoId && !embedErrorBox.classList.contains("visible")) return;
           triggerRowPress(row);
           playBtn.classList.remove("pulsing");
           void playBtn.offsetWidth;
           playBtn.classList.add("pulsing");
-          playTrack(videoId, title);
+          playTrack(videoId, title, false);
         });
         const openLinkBtn = document.createElement("a");
         openLinkBtn.className = "btn-link";
