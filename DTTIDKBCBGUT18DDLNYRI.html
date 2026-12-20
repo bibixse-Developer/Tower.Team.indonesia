@@ -53,11 +53,7 @@
       margin-bottom: 16px;
       flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
       width: 34px;
       height: 34px;
@@ -70,12 +66,7 @@
       flex-shrink: 0;
     }
     h1 { font-size: 1.25rem; margin: 0; }
-    .top-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn {
       padding: 8px 12px;
       border-radius: 8px;
@@ -91,15 +82,8 @@
       justify-content: center;
       gap: 6px;
     }
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -107,11 +91,7 @@
       padding: 14px;
       margin-bottom: 18px;
     }
-    .form-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
     input {
       flex: 1;
       min-width: 180px;
@@ -122,29 +102,14 @@
       color: var(--text);
       font-size: 0.92rem;
     }
-    .status {
-      margin-top: 8px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      min-height: 1.2em;
-    }
+    .status { margin-top: 8px; font-size: 0.84rem; color: var(--muted); min-height: 1.2em; }
 
     @keyframes slideUpItem {
-      from {
-        opacity: 0;
-        transform: translateY(22px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .list { display: flex; flex-direction: column; gap: 10px; }
     .item {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -158,13 +123,7 @@
       opacity: 0;
       animation: slideUpItem 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .item-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 180px;
-    }
+    .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
     .item-logo {
       width: 30px;
       height: 30px;
@@ -176,22 +135,9 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .item-title {
-      font-weight: 500;
-      font-size: 0.96rem;
-      word-break: break-word;
-    }
-    .item-right {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .order-group {
-      display: inline-flex;
-      gap: 6px;
-      align-items: center;
-    }
+    .item-title { font-weight: 500; font-size: 0.96rem; word-break: break-word; }
+    .item-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .order-group { display: inline-flex; gap: 6px; align-items: center; }
     .move-btn {
       width: 34px;
       height: 34px;
@@ -207,10 +153,44 @@
       align-items: center;
       justify-content: center;
     }
-    .move-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
+    .move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .modal h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .modal-field input { width: 100%; }
+    .preview-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+    .preview-box.open { display: block; }
+    .preview-box iframe { width: 100%; height: 100%; border: 0; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -240,6 +220,29 @@
     </div>
 
     <div id="listContainer" class="list">Memuat playlist...</div>
+  </div>
+
+  <div id="editModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <h2>Edit Judul &amp; Link</h2>
+      <form id="editForm">
+        <div class="modal-field">
+          <label for="editTitleInput">Judul</label>
+          <input id="editTitleInput" type="text" required />
+        </div>
+        <div class="modal-field">
+          <label for="editUrlInput">Link YouTube Alternatif (cari yang mengizinkan embed)</label>
+          <input id="editUrlInput" type="url" required />
+        </div>
+        <div id="previewBox" class="preview-box"></div>
+        <div id="modalStatus" class="status"></div>
+        <div class="modal-actions">
+          <button id="testEmbedBtn" class="btn" type="button">Tes Embed</button>
+          <button id="cancelEditBtn" class="btn" type="button">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script>
@@ -280,46 +283,42 @@
     const statusText = document.getElementById("statusText");
     const listContainer = document.getElementById("listContainer");
 
+    const editModal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
+    const editTitleInput = document.getElementById("editTitleInput");
+    const editUrlInput = document.getElementById("editUrlInput");
+    const previewBox = document.getElementById("previewBox");
+    const modalStatus = document.getElementById("modalStatus");
+    const testEmbedBtn = document.getElementById("testEmbedBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    let editingDocId = null;
+
     function applyTheme(theme) {
       const next = theme === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem("yt_playlist_theme", next);
       themeToggleBtn.textContent = next === "dark" ? "Tema: Hitam" : "Tema: Putih";
     }
-
-    const savedTheme = localStorage.getItem("yt_playlist_theme") || "light";
-    applyTheme(savedTheme);
-
+    applyTheme(localStorage.getItem("yt_playlist_theme") || "light");
     themeToggleBtn.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme");
-      applyTheme(current === "dark" ? "light" : "dark");
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
 
     function extractVideoId(rawUrl) {
       try {
-        const u = new URL(rawUrl.trim());
-        if (u.hostname.includes("youtu.be")) {
-          return u.pathname.replace("/", "").split("/")[0] || null;
-        }
-        if (u.searchParams.get("v")) {
-          return u.searchParams.get("v");
-        }
+        const u = new URL(String(rawUrl).trim());
+        if (u.hostname.includes("youtu.be")) return u.pathname.replace(/^\/+/, "").split("/")[0] || null;
+        if (u.searchParams.get("v")) return u.searchParams.get("v");
         const parts = u.pathname.split("/").filter(Boolean);
         const idx = parts.findIndex((p) => p === "shorts" || p === "embed" || p === "live");
-        if (idx !== -1 && parts[idx + 1]) {
-          return parts[idx + 1];
-        }
-        return null;
-      } catch {
-        return null;
-      }
+        if (idx !== -1 && parts[idx + 1]) return parts[idx + 1];
+      } catch (_) {}
+      return null;
     }
 
     async function fetchTitle(videoId) {
       try {
-        const res = await fetch(
-          `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`
-        );
+        const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`);
         if (!res.ok) return `Video (${videoId})`;
         const data = await res.json();
         return data.title || `Video (${videoId})`;
@@ -332,62 +331,37 @@
     let isSavingOrder = false;
 
     function getCreatedMs(item) {
-      if (item.createdAt && typeof item.createdAt.toMillis === "function") {
-        return item.createdAt.toMillis();
-      }
-      if (typeof item.createdAtMs === "number") {
-        return item.createdAtMs;
-      }
-      return 0;
+      if (item.createdAt && typeof item.createdAt.toMillis === "function") return item.createdAt.toMillis();
+      return typeof item.createdAtMs === "number" ? item.createdAtMs : 0;
     }
 
     function sortDocs(snapshot) {
       const arr = [];
-      snapshot.forEach((docSnap) => {
-        arr.push({ id: docSnap.id, ...docSnap.data() });
-      });
+      snapshot.forEach((docSnap) => arr.push({ id: docSnap.id, ...docSnap.data() }));
       arr.sort((a, b) => {
         const hasOrderA = typeof a.order === "number" && Number.isFinite(a.order);
         const hasOrderB = typeof b.order === "number" && Number.isFinite(b.order);
-        if (hasOrderA && hasOrderB && a.order !== b.order) {
-          return a.order - b.order;
-        }
+        if (hasOrderA && hasOrderB && a.order !== b.order) return a.order - b.order;
         if (hasOrderA && !hasOrderB) return -1;
         if (!hasOrderA && hasOrderB) return 1;
         const msDiff = getCreatedMs(a) - getCreatedMs(b);
-        if (msDiff !== 0) return msDiff;
-        return a.id.localeCompare(b.id);
+        return msDiff !== 0 ? msDiff : a.id.localeCompare(b.id);
       });
       return arr;
     }
 
     async function persistOrder(list) {
       const batch = writeBatch(db);
-      list.forEach((item, idx) => {
-        batch.update(doc(db, "playlist_items", item.id), { order: idx + 1 });
-      });
+      list.forEach((item, idx) => batch.update(doc(db, "playlist_items", item.id), { order: idx + 1 }));
       await batch.commit();
     }
 
     async function swapOrder(indexA, indexB) {
-      if (
-        isSavingOrder ||
-        indexA < 0 ||
-        indexB < 0 ||
-        indexA >= latestItems.length ||
-        indexB >= latestItems.length
-      ) {
-        return;
-      }
-
+      if (isSavingOrder || indexA < 0 || indexB < 0 || indexA >= latestItems.length || indexB >= latestItems.length) return;
       isSavingOrder = true;
       statusText.textContent = "Menyimpan urutan...";
-
       const reordered = [...latestItems];
-      const temp = reordered[indexA];
-      reordered[indexA] = reordered[indexB];
-      reordered[indexB] = temp;
-
+      [reordered[indexA], reordered[indexB]] = [reordered[indexB], reordered[indexA]];
       try {
         await persistOrder(reordered);
         statusText.textContent = "Urutan tersimpan.";
@@ -402,15 +376,63 @@
       const wrap = document.createElement("span");
       wrap.className = "item-logo";
       wrap.setAttribute("aria-hidden", "true");
-      wrap.innerHTML = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18V5l12-2v13"></path>
-          <circle cx="6" cy="18" r="3"></circle>
-          <circle cx="18" cy="16" r="3"></circle>
-        </svg>
-      `;
+      wrap.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>`;
       return wrap;
     }
+
+    function openEditModal(item) {
+      editingDocId = item.id;
+      editTitleInput.value = item.title || item.videoId || "";
+      editUrlInput.value = item.url || (item.videoId ? `https://www.youtube.com/watch?v=${item.videoId}` : "");
+      modalStatus.textContent = "";
+      previewBox.innerHTML = "";
+      previewBox.classList.remove("open");
+      editModal.classList.add("open");
+      editModal.setAttribute("aria-hidden", "false");
+      editTitleInput.focus();
+    }
+
+    function closeEditModal() {
+      editingDocId = null;
+      previewBox.innerHTML = "";
+      previewBox.classList.remove("open");
+      editModal.classList.remove("open");
+      editModal.setAttribute("aria-hidden", "true");
+    }
+
+    testEmbedBtn.addEventListener("click", () => {
+      const vid = extractVideoId(editUrlInput.value);
+      if (!vid) {
+        modalStatus.textContent = "Link YouTube tidak valid untuk dites.";
+        return;
+      }
+      previewBox.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(vid)}?playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      previewBox.classList.add("open");
+      modalStatus.textContent = `Memuat preview embed untuk ID: ${vid}`;
+    });
+
+    cancelEditBtn.addEventListener("click", closeEditModal);
+    editModal.addEventListener("click", (e) => { if (e.target === editModal) closeEditModal(); });
+
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!editingDocId) return;
+      const newTitle = editTitleInput.value.trim();
+      const newUrl = editUrlInput.value.trim();
+      const newVideoId = extractVideoId(newUrl);
+      if (!newTitle || !newVideoId) {
+        modalStatus.textContent = "Pastikan judul terisi dan link YouTube valid.";
+        return;
+      }
+      modalStatus.textContent = "Menyimpan...";
+      try {
+        await updateDoc(doc(db, "playlist_items", editingDocId), { title: newTitle, url: newUrl, videoId: newVideoId });
+        statusText.textContent = `Diperbarui: ${newTitle} (ID: ${newVideoId})`;
+        closeEditModal();
+      } catch (err) {
+        modalStatus.textContent = `Gagal memperbarui: ${err.message}`;
+      }
+    });
 
     addForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -421,20 +443,16 @@
         statusText.textContent = "Link YouTube tidak valid.";
         return;
       }
-
       statusText.textContent = customTitle ? "Menyimpan..." : "Mengambil judul & menyimpan...";
       const title = customTitle || await fetchTitle(videoId);
-      const nextOrder = latestItems.length + 1;
-
       await addDoc(colRef, {
         title,
         videoId,
         url: rawUrl,
-        order: nextOrder,
+        order: latestItems.length + 1,
         createdAtMs: Date.now(),
         createdAt: serverTimestamp()
       });
-
       titleInput.value = "";
       urlInput.value = "";
       statusText.textContent = `Ditambahkan: ${title}`;
@@ -447,26 +465,20 @@
         listContainer.innerHTML = `<div style="color:var(--muted);">Belum ada item di playlist.</div>`;
         return;
       }
-
       const items = sortDocs(snapshot);
       latestItems = items;
-
       listContainer.innerHTML = "";
       items.forEach((data, idx) => {
         const title = data.title || data.videoId || "Judul tidak tersedia";
-        const noUrut = idx + 1;
-
         const row = document.createElement("div");
         row.className = "item";
         row.style.animationDelay = `${Math.min(idx * 55, 440)}ms`;
 
         const left = document.createElement("div");
         left.className = "item-left";
-
         const titleEl = document.createElement("div");
         titleEl.className = "item-title";
-        titleEl.textContent = `${noUrut}. ${title}`;
-
+        titleEl.textContent = `${idx + 1}. ${title}`;
         left.append(titleEl);
 
         const right = document.createElement("div");
@@ -474,12 +486,10 @@
 
         const orderGroup = document.createElement("div");
         orderGroup.className = "order-group";
-
         const upBtn = document.createElement("button");
         upBtn.className = "move-btn";
         upBtn.type = "button";
         upBtn.textContent = "↑";
-        upBtn.title = "Pindah ke atas";
         upBtn.disabled = idx === 0;
         upBtn.addEventListener("click", () => swapOrder(idx, idx - 1));
 
@@ -487,22 +497,15 @@
         downBtn.className = "move-btn";
         downBtn.type = "button";
         downBtn.textContent = "↓";
-        downBtn.title = "Pindah ke bawah";
         downBtn.disabled = idx === items.length - 1;
         downBtn.addEventListener("click", () => swapOrder(idx, idx + 1));
-
         orderGroup.append(upBtn, downBtn);
 
         const editBtn = document.createElement("button");
         editBtn.className = "btn";
-        editBtn.type = "button";
-        editBtn.textContent = "Ganti Judul";
-        editBtn.addEventListener("click", async () => {
-          const baru = prompt("Judul baru:", title);
-          if (baru && baru.trim()) {
-            await updateDoc(doc(db, "playlist_items", data.id), { title: baru.trim() });
-          }
-        });
+        editBtn.type="button";
+        editBtn.textContent = "Edit Judul & Link";
+        editBtn.addEventListener("click", () => openEditModal(data));
 
         const delBtn = document.createElement("button");
         delBtn.className = "btn";
@@ -511,14 +514,10 @@
         delBtn.addEventListener("click", async () => {
           await deleteDoc(doc(db, "playlist_items", data.id));
           const sisa = latestItems.filter((item) => item.id !== data.id);
-          try {
-            await persistOrder(sisa);
-          } catch (_) {}
+          try { await persistOrder(sisa); } catch (_) {}
         });
 
-        const logo = createTrackLogo();
-
-        right.append(orderGroup, editBtn, delBtn, logo);
+        right.append(orderGroup, editBtn, delBtn, createTrackLogo());
         row.append(left, right);
         listContainer.appendChild(row);
       });
