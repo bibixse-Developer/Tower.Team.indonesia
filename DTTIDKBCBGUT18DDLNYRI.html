@@ -22,6 +22,9 @@
       --muted: #475569;
       --accent: #0f172a;
       --accent-text: #ffffff;
+      --hl-bg: rgba(15, 23, 42, 0.11);
+      --hl-border: rgba(15, 23, 42, 0.24);
+      --hl-text: #0f172a;
     }
 
     html[data-theme="dark"] {
@@ -33,6 +36,9 @@
       --muted: #9ca3af;
       --accent: #f8fafc;
       --accent-text: #0f172a;
+      --hl-bg: rgba(248, 250, 252, 0.16);
+      --hl-border: rgba(248, 250, 252, 0.28);
+      --hl-text: #f8fafc;
     }
 
     * { box-sizing: border-box; }
@@ -104,6 +110,39 @@
     }
     .status { margin-top: 8px; font-size: 0.84rem; color: var(--muted); min-height: 1.2em; }
 
+    .search-box { margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
+    .search-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+    .clear-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+    .clear-btn.visible { display: inline-flex; align-items: center; justify-content: center; }
+
+    mark.hl {
+      background: var(--hl-bg);
+      color: var(--hl-text);
+      border-bottom: 1.5px solid var(--hl-border);
+      border-radius: 4px;
+      padding: 1px 3px;
+      margin: 0 0.5px;
+      font-weight: 600;
+    }
+
     @keyframes slideUpItem {
       from { opacity: 0; transform: translateY(22px); }
       to { opacity: 1; transform: translateY(0); }
@@ -154,6 +193,7 @@
       justify-content: center;
     }
     .move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .empty-msg { color: var(--muted); font-size: 0.92rem; padding: 6px 2px; }
 
     .modal-backdrop {
       position: fixed;
@@ -219,6 +259,11 @@
       <div id="statusText" class="status"></div>
     </div>
 
+    <div class="search-box">
+      <input id="searchInput" class="search-input" type="text" placeholder="Cari judul atau no..." autocomplete="off" />
+      <button id="clearSearchBtn" class="clear-btn" type="button" title="Hapus pencarian">×</button>
+    </div>
+
     <div id="listContainer" class="list">Memuat playlist...</div>
   </div>
 
@@ -281,6 +326,8 @@
     const titleInput = document.getElementById("titleInput");
     const urlInput = document.getElementById("urlInput");
     const statusText = document.getElementById("statusText");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
     const listContainer = document.getElementById("listContainer");
 
     const editModal = document.getElementById("editModal");
@@ -348,6 +395,30 @@
         return msDiff !== 0 ? msDiff : a.id.localeCompare(b.id);
       });
       return arr;
+    }
+
+    function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function appendHighlightedText(container, text, queryStr) {
+      if (!queryStr) return container.appendChild(document.createTextNode(text));
+      const parts = text.split(new RegExp(`(${escapeRegex(queryStr)})`, "gi"));
+      parts.forEach((part) => {
+        if (!part) return;
+        if (part.toLowerCase() === queryStr.toLowerCase()) {
+          const mark = document.createElement("mark");
+          mark.className = "hl";
+          mark.textContent = part;
+          container.appendChild(mark);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
+    function parseNumberQuery(rawQuery) {
+      const cleaned = rawQuery.trim().toLowerCase();
+      if (!cleaned) return null;
+      const match = cleaned.match(/^(?:#|no\.?\s*)?(\d+)$/);
+      return match ? match[1] : null;
     }
 
     async function persistOrder(list) {
@@ -458,18 +529,42 @@
       statusText.textContent = `Ditambahkan: ${title}`;
     });
 
-    const q = query(colRef, orderBy("createdAt", "asc"));
-    onSnapshot(q, (snapshot) => {
-      if (snapshot.empty) {
-        latestItems = [];
-        listContainer.innerHTML = `<div style="color:var(--muted);">Belum ada item di playlist.</div>`;
+    function renderEditList() {
+      const rawQuery = searchInput.value.trim();
+      const keyword = rawQuery.toLowerCase();
+      const numberQuery = parseNumberQuery(rawQuery);
+      clearSearchBtn.classList.toggle("visible", keyword.length > 0);
+
+      if (latestItems.length === 0) {
+        listContainer.innerHTML = `<div class="empty-msg">Belum ada item di playlist.</div>`;
         return;
       }
-      const items = sortDocs(snapshot);
-      latestItems = items;
+
+      const numbered = latestItems.map((data, idx) => ({
+        data,
+        realIdx: idx,
+        noUrut: idx + 1,
+        displayTitle: data.title || data.videoId || "Judul tidak tersedia"
+      }));
+
+      const filtered = keyword
+        ? numbered.filter((entry) => {
+            const noStr = String(entry.noUrut);
+            const matchTitle = entry.displayTitle.toLowerCase().includes(keyword);
+            const matchExactNo = numberQuery !== null && noStr === numberQuery;
+            const matchPrefixNo = /^\d+$/.test(keyword) && noStr.startsWith(keyword);
+            return matchTitle || matchExactNo || matchPrefixNo;
+          })
+        : numbered;
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `<div class="empty-msg">Tidak ada judul atau nomor yang cocok dengan "${rawQuery}"</div>`;
+        return;
+      }
+
       listContainer.innerHTML = "";
-      items.forEach((data, idx) => {
-        const title = data.title || data.videoId || "Judul tidak tersedia";
+      filtered.forEach((entry, idx) => {
+        const { data, realIdx, noUrut, displayTitle } = entry;
         const row = document.createElement("div");
         row.className = "item";
         row.style.animationDelay = `${Math.min(idx * 55, 440)}ms`;
@@ -478,7 +573,18 @@
         left.className = "item-left";
         const titleEl = document.createElement("div");
         titleEl.className = "item-title";
-        titleEl.textContent = `${idx + 1}. ${title}`;
+
+        const noText = `${noUrut}`;
+        const highlightNoQuery =
+          numberQuery !== null && noText === numberQuery
+            ? noText
+            : /^\d+$/.test(keyword) && noText.startsWith(keyword)
+              ? keyword
+              : "";
+
+        appendHighlightedText(titleEl, noText, highlightNoQuery);
+        titleEl.appendChild(document.createTextNode(". "));
+        appendHighlightedText(titleEl, displayTitle, highlightNoQuery ? "" : rawQuery);
         left.append(titleEl);
 
         const right = document.createElement("div");
@@ -490,20 +596,20 @@
         upBtn.className = "move-btn";
         upBtn.type = "button";
         upBtn.textContent = "↑";
-        upBtn.disabled = idx === 0;
-        upBtn.addEventListener("click", () => swapOrder(idx, idx - 1));
+        upBtn.disabled = realIdx === 0;
+        upBtn.addEventListener("click", () => swapOrder(realIdx, realIdx - 1));
 
         const downBtn = document.createElement("button");
         downBtn.className = "move-btn";
         downBtn.type = "button";
         downBtn.textContent = "↓";
-        downBtn.disabled = idx === items.length - 1;
-        downBtn.addEventListener("click", () => swapOrder(idx, idx + 1));
+        downBtn.disabled = realIdx === latestItems.length - 1;
+        downBtn.addEventListener("click", () => swapOrder(realIdx, realIdx + 1));
         orderGroup.append(upBtn, downBtn);
 
         const editBtn = document.createElement("button");
         editBtn.className = "btn";
-        editBtn.type="button";
+        editBtn.type = "button";
         editBtn.textContent = "Edit Judul & Link";
         editBtn.addEventListener("click", () => openEditModal(data));
 
@@ -521,6 +627,19 @@
         row.append(left, right);
         listContainer.appendChild(row);
       });
+    }
+
+    searchInput.addEventListener("input", renderEditList);
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchInput.focus();
+      renderEditList();
+    });
+
+    const q = query(colRef, orderBy("createdAt", "asc"));
+    onSnapshot(q, (snapshot) => {
+      latestItems = snapshot.empty ? [] : sortDocs(snapshot);
+      renderEditList();
     }, (err) => {
       listContainer.innerHTML = `<div style="color:#dc2626;">Gagal memuat playlist: ${err.message}</div>`;
     });
