@@ -14,46 +14,50 @@
   </script>
   <style>
     :root {
-      --bg: #dce6f7;
-      --surface: rgba(255, 255, 255, 0.58);
-      --surface-2: rgba(255, 255, 255, 0.44);
-      --glass-border: rgba(255, 255, 255, 0.72);
-      --glass-highlight: rgba(255, 255, 255, 0.85);
-      --glass-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
-      --border: rgba(148, 163, 184, 0.45);
+      --bg: #eef2f7;
+      --surface: rgba(255, 255, 255, 0.66);
+      --surface-2: rgba(248, 250, 252, 0.56);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.78);
+      --glass-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+      --glow-a: rgba(56, 189, 248, 0.22);
+      --glow-b: rgba(168, 85, 247, 0.16);
+      --border: rgba(148, 163, 184, 0.42);
       --text: #0f172a;
       --muted: #475569;
       --accent: #0f172a;
       --accent-text: #ffffff;
-      --active-bg: rgba(255, 255, 255, 0.74);
-      --active-border: rgba(15, 23, 42, 0.42);
-      --stage-bg: rgba(15, 23, 42, 0.88);
-      --placeholder-text: #e2e8f0;
+      --active-bg: rgba(255, 255, 255, 0.84);
+      --active-border: rgba(15, 23, 42, 0.36);
+      --stage-bg: rgba(15, 23, 42, 0.9);
+      --placeholder-text: #cbd5e1;
       --hl-bg: rgba(15, 23, 42, 0.12);
       --hl-border: rgba(15, 23, 42, 0.28);
       --hl-text: #0f172a;
       --press-ring: rgba(15, 23, 42, 0.22);
       --vol-pct: 100%;
       --seek-pct: 0%;
-      --video-glow-img: none;
-      --video-glow-opacity: 0;
+      --video-rgb: 148, 163, 184;
+      --video-glow-alpha: 0;
     }
 
     html[data-theme="dark"] {
-      --bg: #080b12;
-      --surface: rgba(20, 26, 42, 0.62);
-      --surface-2: rgba(15, 20, 34, 0.48);
-      --glass-border: rgba(255, 255, 255, 0.18);
-      --glass-highlight: rgba(255, 255, 255, 0.14);
-      --glass-shadow: 0 20px 46px rgba(0, 0, 0, 0.5);
+      --bg: #090c13;
+      --surface: rgba(23, 27, 39, 0.66);
+      --surface-2: rgba(15, 19, 30, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.09);
+      --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+      --glow-a: rgba(56, 189, 248, 0.18);
+      --glow-b: rgba(244, 114, 182, 0.14);
       --border: rgba(148, 163, 184, 0.22);
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #f8fafc;
       --accent-text: #0f172a;
-      --active-bg: rgba(56, 189, 248, 0.18);
-      --active-border: rgba(248, 250, 252, 0.48);
-      --stage-bg: rgba(11, 13, 18, 0.9);
+      --active-bg: rgba(39, 47, 68, 0.8);
+      --active-border: rgba(248, 250, 252, 0.42);
+      --stage-bg: rgba(11, 13, 18, 0.92);
       --placeholder-text: #94a3b8;
       --hl-bg: rgba(248, 250, 252, 0.17);
       --hl-border: rgba(248, 250, 252, 0.32);
@@ -65,12 +69,13 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 8%, var(--glow-a), transparent 44%),
+        radial-gradient(circle at 88% 18%, var(--glow-b), transparent 48%),
+        var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       padding: 20px 14px;
-      position: relative;
-      overflow-x: hidden;
       transition: background 0.35s ease, color 0.35s ease;
     }
     .wrap { max-width: 880px; margin: 0 auto; position: relative; }
@@ -99,14 +104,14 @@
       border: 1px solid var(--glass-border);
       border-radius: 10px;
       background: var(--surface);
-      backdrop-filter: blur(16px) saturate(160%);
-      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
       box-shadow: inset 0 1px 0 var(--glass-highlight);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.14s ease, box-shadow 0.25s ease;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.14s ease;
       -webkit-tap-highlight-color: transparent;
     }
     .theme-btn:hover { background: var(--active-bg); }
@@ -126,26 +131,10 @@
       border-radius: 18px;
       padding: 15px;
       margin-bottom: 18px;
-      backdrop-filter: blur(22px) saturate(175%);
-      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
       box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
-      isolation: isolate;
-    }
-    /* Efek rembesan warna tipis tepat di sekeliling area video */
-    .player-card::before {
-      content: "";
-      position: absolute;
-      inset: -14px;
-      z-index: -1;
-      border-radius: 28px;
-      background-image: var(--video-glow-img);
-      background-size: cover;
-      background-position: center;
-      filter: blur(34px) saturate(155%) brightness(1.08);
-      opacity: var(--video-glow-opacity);
-      pointer-events: none;
-      transition: opacity 0.45s ease, background-image 0.45s ease;
+      transition: background 0.35s ease, border-color 0.45s ease, box-shadow 0.45s ease;
     }
     .player-card.idle { display: none; }
     .player-card.revealing {
@@ -159,39 +148,16 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       background: var(--stage-bg);
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      border-radius: 12px;
-      overflow: visible;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.35s ease, border-color 0.35s ease;
-      isolation: isolate;
-    }
-    /* Halo tipis tepat menempel di border video */
-    .stage-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -10px;
-      z-index: -1;
-      border-radius: 18px;
-      background-image: var(--video-glow-img);
-      background-size: cover;
-      background-position: center;
-      filter: blur(20px) saturate(170%);
-      opacity: calc(var(--video-glow-opacity) * 1.15);
-      pointer-events: none;
-      transition: opacity 0.45s ease, background-image 0.45s ease;
-    }
-    .stage-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
+      border: 2px solid rgba(var(--video-rgb), calc(0.75 * var(--video-glow-alpha)));
       border-radius: 12px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow:
+        0 0 0 4px rgba(var(--video-rgb), calc(0.18 * var(--video-glow-alpha))),
+        0 0 32px 4px rgba(var(--video-rgb), calc(0.38 * var(--video-glow-alpha)));
+      transition: background 0.35s ease, border-color 0.55s ease, box-shadow 0.55s ease;
     }
     .stage-wrap:fullscreen,
     .stage-wrap:-webkit-full-screen {
@@ -201,10 +167,9 @@
       max-height: 100vh;
       aspect-ratio: auto;
       border-radius: 0;
+      box-shadow: none;
       background: #000000;
     }
-    .stage-wrap:fullscreen::before,
-    .stage-wrap:-webkit-full-screen::before { display: none; }
     .placeholder-text {
       color: var(--placeholder-text);
       font-size: 0.9rem;
@@ -218,8 +183,8 @@
       width: 100%;
       height: 100%;
       background: var(--surface);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -229,19 +194,10 @@
       text-align: center;
     }
     .embed-error-box.visible { display: flex; }
-    .embed-countdown {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .embed-error-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .stage-inner iframe,
-    .stage-inner > div:not(.shield-group):not(.placeholder-text):not(.embed-error-box) {
+    .embed-countdown { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .embed-error-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .stage-wrap iframe,
+    .stage-wrap > div:not(.shield-group):not(.placeholder-text):not(.embed-error-box) {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -282,8 +238,8 @@
       border-radius: 12px;
       border: 1px solid var(--glass-border);
       background: var(--surface-2);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: inset 0 1px 0 var(--glass-highlight);
       display: flex;
       align-items: center;
@@ -306,8 +262,8 @@
       border-radius: 12px;
       border: 1px solid var(--glass-border);
       background: var(--surface-2);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: inset 0 1px 0 var(--glass-highlight);
       display: flex;
       align-items: center;
@@ -349,8 +305,8 @@
       border-radius: 11px;
       border: 1px solid var(--glass-border);
       background: var(--surface-2);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       box-shadow: inset 0 1px 0 var(--glass-highlight);
       color: var(--text);
       cursor: pointer;
@@ -372,17 +328,9 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      transition:
-        width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-        margin-left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.26s ease;
+      transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
     }
-    .pause-btn-slot.visible {
-      width: 42px;
-      margin-left: 0;
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .pause-btn-slot.visible { width: 42px; margin-left: 0; opacity: 1; pointer-events: auto; }
 
     @keyframes pausePopIn {
       0% { transform: scale(0.2); opacity: 0; }
@@ -447,8 +395,8 @@
       border-radius: 12px;
       border: 1px solid var(--glass-border);
       background: var(--surface);
-      backdrop-filter: blur(16px) saturate(155%);
-      -webkit-backdrop-filter: blur(16px) saturate(155%);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
       box-shadow: inset 0 1px 0 var(--glass-highlight);
       display: flex;
       justify-content: space-between;
@@ -483,28 +431,26 @@
       <div id="nowPlaying" class="now-playing">Pilih Playlist Yang Kamu Mau</div>
 
       <div id="stageWrap" class="stage-wrap">
-        <div class="stage-inner">
-          <div id="placeholderText" class="placeholder-text">Belum ada Yang Di Putar</div>
+        <div id="placeholderText" class="placeholder-text">Belum ada Yang Di Putar</div>
 
-          <div id="embedErrorBox" class="embed-error-box">
-            <div id="embedErrorMsg" class="placeholder-text" style="padding:0;">Video tidak bisa diputar di embed.</div>
-            <div id="embedCountdownText" class="embed-countdown"></div>
-            <div class="embed-error-actions">
-              <a id="embedFallbackLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube</a>
-              <button id="embedNextBtn" class="btn-play" type="button">Lagu Berikutnya</button>
-              <button id="embedCancelSkipBtn" class="btn-link" type="button">Batal Auto-Skip</button>
-            </div>
+        <div id="embedErrorBox" class="embed-error-box">
+          <div id="embedErrorMsg" class="placeholder-text" style="padding:0;">Video tidak bisa diputar di embed.</div>
+          <div id="embedCountdownText" class="embed-countdown"></div>
+          <div class="embed-error-actions">
+            <a id="embedFallbackLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube</a>
+            <button id="embedNextBtn" class="btn-play" type="button">Lagu Berikutnya</button>
+            <button id="embedCancelSkipBtn" class="btn-link" type="button">Batal Auto-Skip</button>
           </div>
+        </div>
 
-          <div id="shieldGroup" class="shield-group">
-            <div class="shield-top-left"></div>
-            <div class="shield-top-right"></div>
-            <div class="shield-mid-upper"></div>
-            <div class="shield-pause-left"></div>
-            <div class="shield-pause-right"></div>
-            <div class="shield-bottom"></div>
-            <div class="shield-vol-block"></div>
-          </div>
+        <div id="shieldGroup" class="shield-group">
+          <div class="shield-top-left"></div>
+          <div class="shield-top-right"></div>
+          <div class="shield-mid-upper"></div>
+          <div class="shield-pause-left"></div>
+          <div class="shield-pause-right"></div>
+          <div class="shield-bottom"></div>
+          <div class="shield-vol-block"></div>
         </div>
       </div>
 
@@ -616,7 +562,6 @@
     const playerCard = document.getElementById("playerCard");
     const nowPlaying = document.getElementById("nowPlaying");
     const stageWrap = document.getElementById("stageWrap");
-    const stageInner = stageWrap.querySelector(".stage-inner");
     const placeholderText = document.getElementById("placeholderText");
     const embedErrorBox = document.getElementById("embedErrorBox");
     const embedErrorMsg = document.getElementById("embedErrorMsg");
@@ -645,22 +590,41 @@
     const fullscreenIcon = document.getElementById("fullscreenIcon");
     const forwardBtn = document.getElementById("forwardBtn");
 
-    function applyVideoBorderGlow(videoId) {
+    function updateTrackBorderGlow(videoId) {
       if (!videoId) {
-        document.documentElement.style.setProperty("--video-glow-img", "none");
-        document.documentElement.style.setProperty("--video-glow-opacity", "0");
+        document.documentElement.style.setProperty("--video-glow-alpha", "0");
         return;
       }
-      const hqUrl = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
-      const probe = new Image();
-      probe.onload = () => {
-        document.documentElement.style.setProperty("--video-glow-img", `url("${hqUrl}")`);
-        document.documentElement.style.setProperty("--video-glow-opacity", "0.42");
+      const url = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 16;
+          canvas.height = 9;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          if (!ctx) return;
+          ctx.drawImage(img, 0, 0, 16, 9);
+          const { data } = ctx.getImageData(0, 0, 16, 9);
+          let r = 0, g = 0, b = 0, n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
+            if (maxC < 20) continue;
+            r += data[i]; g += data[i + 1]; b += data[i + 2]; n += 1;
+          }
+          if (n > 0) {
+            document.documentElement.style.setProperty("--video-rgb", `${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)}`);
+            document.documentElement.style.setProperty("--video-glow-alpha", "1");
+          }
+        } catch (_) {
+          document.documentElement.style.setProperty("--video-glow-alpha", "0");
+        }
       };
-      probe.onerror = () => {
-        document.documentElement.style.setProperty("--video-glow-opacity", "0");
+      img.onerror = () => {
+        document.documentElement.style.setProperty("--video-glow-alpha", "0");
       };
-      probe.src = hqUrl;
+      img.src = url;
     }
 
     const AUTO_SKIP_SECONDS = 4;
@@ -1066,7 +1030,7 @@
       const cleanId = normalizeVideoId(videoId);
       activeVideoId = cleanId;
       activeTitle = title;
-      applyVideoBorderGlow(cleanId);
+      updateTrackBorderGlow(cleanId);
       if (!fromErrorSkip) consecutiveErrorSkips = 0;
       hasAdvancedForCurrentVideo = false;
       lockedSeekSec = null;
@@ -1097,7 +1061,7 @@
       if (!document.getElementById("ytPlayerHost")) {
         const host = document.createElement("div");
         host.id = "ytPlayerHost";
-        stageInner.insertBefore(host, shieldGroup);
+        stageWrap.insertBefore(host, shieldGroup);
       }
 
       ytPlayer = new window.YT.Player("ytPlayerHost", {
@@ -1164,7 +1128,7 @@
       if (!cleanId) return;
       activeVideoId = cleanId;
       activeTitle = title;
-      applyVideoBorderGlow(cleanId);
+      updateTrackBorderGlow(cleanId);
       if (!fromErrorSkip) consecutiveErrorSkips = 0;
       hideEmbedError();
       resetPauseSlot();
@@ -1234,7 +1198,7 @@
         trackList.innerHTML = `<div class="empty-msg">Playlist kosong.</div>`;
         nowPlaying.textContent = "Belum ada apa-apa";
         setControlsVisible(false);
-        applyVideoBorderGlow(null);
+        updateTrackBorderGlow(null);
         return;
       }
       const numbered = allItems.map((item, idx) => {
