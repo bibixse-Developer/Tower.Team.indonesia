@@ -14,41 +14,49 @@
   </script>
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f8fafc;
-      --surface-2: #f1f5f9;
-      --border: #cbd5e1;
+      --bg: #dce6f7;
+      --surface: rgba(255, 255, 255, 0.58);
+      --surface-2: rgba(255, 255, 255, 0.44);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-highlight: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
+      --border: rgba(148, 163, 184, 0.45);
       --text: #0f172a;
       --muted: #475569;
       --accent: #0f172a;
       --accent-text: #ffffff;
-      --active-bg: #e2e8f0;
-      --active-border: #0f172a;
-      --stage-bg: #e2e8f0;
-      --placeholder-text: #475569;
-      --hl-bg: rgba(15, 23, 42, 0.11);
-      --hl-border: rgba(15, 23, 42, 0.24);
+      --active-bg: rgba(255, 255, 255, 0.74);
+      --active-border: rgba(15, 23, 42, 0.42);
+      --stage-bg: rgba(15, 23, 42, 0.88);
+      --placeholder-text: #e2e8f0;
+      --hl-bg: rgba(15, 23, 42, 0.12);
+      --hl-border: rgba(15, 23, 42, 0.28);
       --hl-text: #0f172a;
       --press-ring: rgba(15, 23, 42, 0.22);
       --vol-pct: 100%;
       --seek-pct: 0%;
+      --video-glow-img: none;
+      --video-glow-opacity: 0;
     }
 
     html[data-theme="dark"] {
-      --bg: #0f1117;
-      --surface: #171a24;
-      --surface-2: #11141c;
-      --border: #262b3a;
+      --bg: #080b12;
+      --surface: rgba(20, 26, 42, 0.62);
+      --surface-2: rgba(15, 20, 34, 0.48);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.14);
+      --glass-shadow: 0 20px 46px rgba(0, 0, 0, 0.5);
+      --border: rgba(148, 163, 184, 0.22);
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #f8fafc;
       --accent-text: #0f172a;
-      --active-bg: #1e2433;
-      --active-border: #f8fafc;
-      --stage-bg: #0b0d12;
+      --active-bg: rgba(56, 189, 248, 0.18);
+      --active-border: rgba(248, 250, 252, 0.48);
+      --stage-bg: rgba(11, 13, 18, 0.9);
       --placeholder-text: #94a3b8;
-      --hl-bg: rgba(248, 250, 252, 0.16);
-      --hl-border: rgba(248, 250, 252, 0.28);
+      --hl-bg: rgba(248, 250, 252, 0.17);
+      --hl-border: rgba(248, 250, 252, 0.32);
       --hl-text: #f8fafc;
       --press-ring: rgba(248, 250, 252, 0.26);
     }
@@ -56,13 +64,16 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      min-height: 100vh;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       padding: 20px 14px;
+      position: relative;
+      overflow-x: hidden;
       transition: background 0.35s ease, color 0.35s ease;
     }
-    .wrap { max-width: 880px; margin: 0 auto; }
+    .wrap { max-width: 880px; margin: 0 auto; position: relative; }
     .top {
       display: flex;
       justify-content: space-between;
@@ -85,9 +96,12 @@
       font-size: 0.95rem;
       font-weight: 600;
       padding: 8px 13px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--glass-border);
       border-radius: 10px;
       background: var(--surface);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -95,7 +109,7 @@
       transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.14s ease, box-shadow 0.25s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .theme-btn:hover { background: var(--surface-2); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
+    .theme-btn:hover { background: var(--active-bg); }
     .theme-btn:active { transform: scale(0.92); }
     .theme-icon { display: inline-block; line-height: 1; }
     .theme-icon.animating { animation: themeIconPop 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -106,12 +120,32 @@
     }
 
     .player-card {
+      position: relative;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 15px;
       margin-bottom: 18px;
-      transition: background 0.35s ease, border-color 0.35s ease;
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      isolation: isolate;
+    }
+    /* Efek rembesan warna tipis tepat di sekeliling area video */
+    .player-card::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      z-index: -1;
+      border-radius: 28px;
+      background-image: var(--video-glow-img);
+      background-size: cover;
+      background-position: center;
+      filter: blur(34px) saturate(155%) brightness(1.08);
+      opacity: var(--video-glow-opacity);
+      pointer-events: none;
+      transition: opacity 0.45s ease, background-image 0.45s ease;
     }
     .player-card.idle { display: none; }
     .player-card.revealing {
@@ -125,12 +159,39 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       background: var(--stage-bg);
-      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 12px;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.35s ease, border-color 0.35s ease;
+      isolation: isolate;
+    }
+    /* Halo tipis tepat menempel di border video */
+    .stage-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      z-index: -1;
+      border-radius: 18px;
+      background-image: var(--video-glow-img);
+      background-size: cover;
+      background-position: center;
+      filter: blur(20px) saturate(170%);
+      opacity: calc(var(--video-glow-opacity) * 1.15);
+      pointer-events: none;
+      transition: opacity 0.45s ease, background-image 0.45s ease;
+    }
+    .stage-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.35s ease;
     }
     .stage-wrap:fullscreen,
     .stage-wrap:-webkit-full-screen {
@@ -142,6 +203,8 @@
       border-radius: 0;
       background: #000000;
     }
+    .stage-wrap:fullscreen::before,
+    .stage-wrap:-webkit-full-screen::before { display: none; }
     .placeholder-text {
       color: var(--placeholder-text);
       font-size: 0.9rem;
@@ -154,7 +217,9 @@
       z-index: 4;
       width: 100%;
       height: 100%;
-      background: var(--stage-bg);
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -175,8 +240,8 @@
       justify-content: center;
       flex-wrap: wrap;
     }
-    .stage-wrap iframe,
-    .stage-wrap > div:not(.shield-group):not(.placeholder-text):not(.embed-error-box) {
+    .stage-inner iframe,
+    .stage-inner > div:not(.shield-group):not(.placeholder-text):not(.embed-error-box) {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -212,11 +277,22 @@
     .controls-drawer.open .volume-box { opacity: 1; transform: translateY(0) scale(1); transition-delay: 0.14s; }
     .controls-drawer.open .media-controls { opacity: 1; transform: translateY(0) scale(1); transition-delay: 0.22s; }
 
-    .timeline-box { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); display: flex; align-items: center; gap: 10px; }
+    .timeline-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface-2);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
     .time-label { font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 36px; text-align: center; flex-shrink: 0; }
     .seek-slider { -webkit-appearance: none; appearance: none; flex: 1; min-width: 80px; height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--seek-pct), var(--border) var(--seek-pct), var(--border) 100%); outline: none; cursor: pointer; touch-action: none; }
-    .seek-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); cursor: pointer; }
-    .seek-slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); cursor: pointer; }
+    .seek-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); cursor: pointer; }
+    .seek-slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); cursor: pointer; }
 
     @keyframes volValuePop {
       0% { transform: scale(0.82); opacity: 0.65; }
@@ -224,11 +300,37 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
-    .volume-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); display: flex; align-items: center; gap: 10px; }
-    .vol-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .volume-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface-2);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vol-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     .vol-slider { -webkit-appearance: none; appearance: none; flex: 1; min-width: 90px; height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--vol-pct), var(--border) var(--vol-pct), var(--border) 100%); outline: none; cursor: pointer; }
-    .vol-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); cursor: pointer; }
-    .vol-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); cursor: pointer; }
+    .vol-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); cursor: pointer; }
+    .vol-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); cursor: pointer; }
     .vol-val { font-size: 0.85rem; font-weight: 700; min-width: 42px; text-align: right; color: var(--muted); flex-shrink: 0; display: inline-block; }
     .vol-val.muted-zero { color: var(--text); }
     .vol-val.animating { animation: volValuePop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -244,9 +346,12 @@
     .icon-ctrl-btn {
       width: 42px;
       height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      border-radius: 11px;
+      border: 1px solid var(--glass-border);
       background: var(--surface-2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
       color: var(--text);
       cursor: pointer;
       display: inline-flex;
@@ -255,6 +360,7 @@
       flex-shrink: 0;
       transition: transform 0.16s ease, background 0.25s ease, border-color 0.25s ease;
     }
+    .icon-ctrl-btn:hover { background: var(--active-bg); }
     .icon-ctrl-btn:active { transform: scale(0.92); }
 
     .pause-btn-slot {
@@ -303,8 +409,30 @@
     }
 
     .search-box { margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
-    .search-input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.94rem; }
-    .clear-btn { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.9rem; font-weight: 700; cursor: pointer; display: none; }
+    .search-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+    .clear-btn {
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
     .clear-btn.visible { display: inline-flex; align-items: center; justify-content: center; }
 
     mark.hl { background: var(--hl-bg); color: var(--hl-text); border-bottom: 1.5px solid var(--hl-border); border-radius: 4px; padding: 1px 3px; margin: 0 0.5px; font-weight: 600; }
@@ -314,15 +442,30 @@
     @keyframes playBtnBounce { 0% { transform: scale(0.9); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
     .track-list { display: flex; flex-direction: column; gap: 10px; }
-    .track-item { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; opacity: 0; animation: slideUpItem 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .track-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface);
+      backdrop-filter: blur(16px) saturate(155%);
+      -webkit-backdrop-filter: blur(16px) saturate(155%);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: slideUpItem 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
     .track-item.pressed { border-color: var(--active-border); animation: slideUpItem 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards, trackBorderPulse 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
     .track-item.active { border-color: var(--active-border); background: var(--active-bg); }
     .track-title { font-weight: 500; font-size: 0.96rem; flex: 1; min-width: 180px; }
     .track-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .btn-play { padding: 8px 14px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-text); font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .btn-play { padding: 8px 14px; border: 0; border-radius: 9px; background: var(--accent); color: var(--accent-text); font-weight: 600; cursor: pointer; font-size: 0.85rem; }
     .btn-play:disabled { opacity: 0.72; cursor: default; }
     .btn-play.pulsing { animation: playBtnBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
-    .btn-link { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; }
+    .btn-link { padding: 8px 12px; border: 1px solid var(--glass-border); border-radius: 9px; background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; }
     .empty-msg { color: var(--muted); font-size: 0.92rem; padding: 6px 2px; }
   </style>
 </head>
@@ -340,26 +483,28 @@
       <div id="nowPlaying" class="now-playing">Pilih Playlist Yang Kamu Mau</div>
 
       <div id="stageWrap" class="stage-wrap">
-        <div id="placeholderText" class="placeholder-text">Belum ada Yang Di Putar</div>
+        <div class="stage-inner">
+          <div id="placeholderText" class="placeholder-text">Belum ada Yang Di Putar</div>
 
-        <div id="embedErrorBox" class="embed-error-box">
-          <div id="embedErrorMsg" class="placeholder-text" style="padding:0;">Video tidak bisa diputar di embed.</div>
-          <div id="embedCountdownText" class="embed-countdown"></div>
-          <div class="embed-error-actions">
-            <a id="embedFallbackLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube</a>
-            <button id="embedNextBtn" class="btn-play" type="button">Lagu Berikutnya</button>
-            <button id="embedCancelSkipBtn" class="btn-link" type="button">Batal Auto-Skip</button>
+          <div id="embedErrorBox" class="embed-error-box">
+            <div id="embedErrorMsg" class="placeholder-text" style="padding:0;">Video tidak bisa diputar di embed.</div>
+            <div id="embedCountdownText" class="embed-countdown"></div>
+            <div class="embed-error-actions">
+              <a id="embedFallbackLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube</a>
+              <button id="embedNextBtn" class="btn-play" type="button">Lagu Berikutnya</button>
+              <button id="embedCancelSkipBtn" class="btn-link" type="button">Batal Auto-Skip</button>
+            </div>
           </div>
-        </div>
 
-        <div id="shieldGroup" class="shield-group">
-          <div class="shield-top-left"></div>
-          <div class="shield-top-right"></div>
-          <div class="shield-mid-upper"></div>
-          <div class="shield-pause-left"></div>
-          <div class="shield-pause-right"></div>
-          <div class="shield-bottom"></div>
-          <div class="shield-vol-block"></div>
+          <div id="shieldGroup" class="shield-group">
+            <div class="shield-top-left"></div>
+            <div class="shield-top-right"></div>
+            <div class="shield-mid-upper"></div>
+            <div class="shield-pause-left"></div>
+            <div class="shield-pause-right"></div>
+            <div class="shield-bottom"></div>
+            <div class="shield-vol-block"></div>
+          </div>
         </div>
       </div>
 
@@ -471,6 +616,7 @@
     const playerCard = document.getElementById("playerCard");
     const nowPlaying = document.getElementById("nowPlaying");
     const stageWrap = document.getElementById("stageWrap");
+    const stageInner = stageWrap.querySelector(".stage-inner");
     const placeholderText = document.getElementById("placeholderText");
     const embedErrorBox = document.getElementById("embedErrorBox");
     const embedErrorMsg = document.getElementById("embedErrorMsg");
@@ -498,6 +644,24 @@
     const fullscreenBtn = document.getElementById("fullscreenBtn");
     const fullscreenIcon = document.getElementById("fullscreenIcon");
     const forwardBtn = document.getElementById("forwardBtn");
+
+    function applyVideoBorderGlow(videoId) {
+      if (!videoId) {
+        document.documentElement.style.setProperty("--video-glow-img", "none");
+        document.documentElement.style.setProperty("--video-glow-opacity", "0");
+        return;
+      }
+      const hqUrl = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+      const probe = new Image();
+      probe.onload = () => {
+        document.documentElement.style.setProperty("--video-glow-img", `url("${hqUrl}")`);
+        document.documentElement.style.setProperty("--video-glow-opacity", "0.42");
+      };
+      probe.onerror = () => {
+        document.documentElement.style.setProperty("--video-glow-opacity", "0");
+      };
+      probe.src = hqUrl;
+    }
 
     const AUTO_SKIP_SECONDS = 4;
     let autoSkipTimer = null;
@@ -902,6 +1066,7 @@
       const cleanId = normalizeVideoId(videoId);
       activeVideoId = cleanId;
       activeTitle = title;
+      applyVideoBorderGlow(cleanId);
       if (!fromErrorSkip) consecutiveErrorSkips = 0;
       hasAdvancedForCurrentVideo = false;
       lockedSeekSec = null;
@@ -932,7 +1097,7 @@
       if (!document.getElementById("ytPlayerHost")) {
         const host = document.createElement("div");
         host.id = "ytPlayerHost";
-        stageWrap.insertBefore(host, shieldGroup);
+        stageInner.insertBefore(host, shieldGroup);
       }
 
       ytPlayer = new window.YT.Player("ytPlayerHost", {
@@ -999,6 +1164,7 @@
       if (!cleanId) return;
       activeVideoId = cleanId;
       activeTitle = title;
+      applyVideoBorderGlow(cleanId);
       if (!fromErrorSkip) consecutiveErrorSkips = 0;
       hideEmbedError();
       resetPauseSlot();
@@ -1068,6 +1234,7 @@
         trackList.innerHTML = `<div class="empty-msg">Playlist kosong.</div>`;
         nowPlaying.textContent = "Belum ada apa-apa";
         setControlsVisible(false);
+        applyVideoBorderGlow(null);
         return;
       }
       const numbered = allItems.map((item, idx) => {
