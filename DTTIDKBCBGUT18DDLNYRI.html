@@ -148,7 +148,6 @@
     }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-    .btn-danger { color: var(--danger); }
 
     .card {
       background: var(--surface);
@@ -161,7 +160,7 @@
       box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
     }
     .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    input, select {
+    input {
       flex: 1;
       min-width: 160px;
       padding: 10px 12px;
@@ -172,33 +171,6 @@
       font-size: 0.92rem;
     }
     .status { margin-top: 8px; font-size: 0.84rem; color: var(--muted); min-height: 1.2em; }
-    .status.err { color: var(--danger); }
-
-    .rules-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--glass-border);
-      background: var(--surface-2);
-      margin-bottom: 12px;
-      font-size: 0.84rem;
-    }
-    .rule-check {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .rule-check input {
-      width: auto;
-      min-width: 0;
-      margin: 0;
-      padding: 0;
-      accent-color: var(--text);
-    }
 
     .search-box { margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
     .search-input {
@@ -321,33 +293,7 @@
     .modal h2 { margin: 0 0 12px; font-size: 1.05rem; }
     .modal-field { margin-bottom: 12px; }
     .modal-field label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    .modal-field input, .modal-field select { width: 100%; }
-
-    .pwd-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-      max-height: 200px;
-      overflow-y: auto;
-    }
-    .pwd-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--glass-border);
-      background: var(--surface-2);
-      font-size: 0.84rem;
-      flex-wrap: wrap;
-    }
-    .pwd-meta { display: flex; flex-direction: column; gap: 3px; }
-    .pwd-chip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; font-size: 0.9rem; }
-    .pwd-badges { color: var(--muted); font-size: 0.78rem; }
-    .pwd-actions { display: flex; gap: 6px; }
-    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+    .modal-field input { width: 100%; }
 
     .preview-stage {
       position: relative;
@@ -395,28 +341,7 @@
       border-color: rgba(var(--video-rgb-1), calc(0.55 * var(--video-glow-alpha)));
     }
     .preview-box iframe { width: 100%; height: 100%; border: 0; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-
-    .lock-wrap {
-      min-height: calc(100vh - 96px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .lock-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--surface);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 20px;
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
-      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-    }
-    .lock-card h2 { margin: 0 0 6px; font-size: 1.15rem; }
-    .lock-card p { margin: 0 0 14px; font-size: 0.86rem; color: var(--muted); }
-    .hidden { display: none !important; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -434,51 +359,29 @@
         <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Ganti tema" title="Ganti tema">
           <span id="themeIcon" class="theme-icon">🔆</span>
         </button>
-        <button id="resetPwdBtn" class="icon-btn hidden" type="button" aria-label="Kelola & Reset Password" title="Kelola & Reset Password">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="7.5" cy="15.5" r="4.5"></circle>
-            <path d="M21 2l-9.6 9.6"></path>
-            <path d="M15.5 7.5l3 3L22 7l-3-3"></path>
-          </svg>
-        </button>
-        <button id="lockSessionBtn" class="btn hidden" type="button">Kunci</button>
         <a class="btn" href="./Playlist-Bibixse">Buka Pemutar →</a>
       </div>
     </div>
 
-    <div id="lockScreen" class="lock-wrap">
-      <form id="loginForm" class="lock-card">
-        <h2>Masuk ke Mode Edit</h2>
-        <p>Masukkan Token Untuk Fitur Yang Di Berikan Admin</p>
-        <div class="modal-field">
-          <input id="loginPwdInput" type="Token" placeholder="Token..." autocomplete="current-password" required />
-        </div>
-        <button class="btn btn-primary" style="width:100%;" type="submit">Masuk</button>
-        <div id="loginStatus" class="status"></div>
+    <div class="card">
+      <form id="addForm" class="form-row">
+        <input id="titleInput" type="text" placeholder="Judul lagu / video (opsional)..." />
+        <input id="urlInput" type="url" placeholder="Link YouTube (watch, shorts, youtu.be)..." required />
+        <button id="addTestEmbedBtn" class="btn" type="button">Tes Embed</button>
+        <button class="btn btn-primary" type="submit">Tambah</button>
       </form>
+      <div id="addPreviewStage" class="preview-stage">
+        <div id="addPreviewBox" class="preview-box"></div>
+      </div>
+      <div id="statusText" class="status"></div>
     </div>
 
-    <div id="editorApp" class="hidden">
-      <div id="addCard" class="card">
-        <form id="addForm" class="form-row">
-          <input id="titleInput" type="text" placeholder="Judul lagu / video (opsional)..." />
-          <input id="urlInput" type="url" placeholder="Link YouTube (watch, shorts, youtu.be)..." required />
-          <button id="addTestEmbedBtn" class="btn" type="button">Tes Embed</button>
-          <button class="btn btn-primary" type="submit">Tambah</button>
-        </form>
-        <div id="addPreviewStage" class="preview-stage">
-          <div id="addPreviewBox" class="preview-box"></div>
-        </div>
-        <div id="statusText" class="status"></div>
-      </div>
-
-      <div class="search-box">
-        <input id="searchInput" class="search-input" type="text" placeholder="Cari judul atau no..." autocomplete="off" />
-        <button id="clearSearchBtn" class="clear-btn" type="button" title="Hapus pencarian">×</button>
-      </div>
-
-      <div id="listContainer" class="list">Memuat playlist...</div>
+    <div class="search-box">
+      <input id="searchInput" class="search-input" type="text" placeholder="Cari judul atau no..." autocomplete="off" />
+      <button id="clearSearchBtn" class="clear-btn" type="button" title="Hapus pencarian">×</button>
     </div>
+
+    <div id="listContainer" class="list">Memuat playlist...</div>
   </div>
 
   <div id="editModal" class="modal-backdrop" aria-hidden="true">
@@ -506,54 +409,6 @@
     </div>
   </div>
 
-  <div id="pwdModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal">
-      <h2>Kelola Password &amp; Rules</h2>
-
-      <div class="modal-field">
-        <label>Daftar Token Aktif (Token #1 = Akses Penuh)</label>
-        <div id="pwdListBox" class="pwd-list">Memuat...</div>
-      </div>
-
-      <form id="addPwdForm" class="modal-field">
-        <label>Tambah Token Baru</label>
-        <div class="form-row" style="margin-bottom:8px;">
-          <input id="newPwdInput" type="text" placeholder="Token baru..." required />
-          <button class="btn btn-primary" type="submit">Tambah</button>
-        </div>
-        <div class="rules-grid">
-          <label class="rule-check"><input id="addRuleAdd" type="checkbox" checked /> Tambah</label>
-          <label class="rule-check"><input id="addRuleEdit" type="checkbox" checked /> Edit</label>
-          <label class="rule-check"><input id="addRuleMove" type="checkbox" checked /> Pindah ↑/↓</label>
-          <label class="rule-check"><input id="addRuleDelete" type="checkbox" /> Hapus</label>
-          <label class="rule-check"><input id="addRuleResetPwd" type="checkbox" /> Reset Token</label>
-        </div>
-      </form>
-
-      <form id="replacePwdForm" class="modal-field">
-        <label for="replaceTargetSelect">Ganti / Reset Token Terpilih (Semua Sesi Termasuk Kamu Logout)</label>
-        <div class="form-row" style="margin-bottom:8px;">
-          <select id="replaceTargetSelect"></select>
-          <input id="replacePwdInput" type="text" placeholder="Token pengganti..." required />
-          <button class="btn" type="submit">Ganti</button>
-        </div>
-        <div id="repRulesBox" class="rules-grid">
-          <label class="rule-check"><input id="repRuleAdd" type="checkbox" checked /> Tambah</label>
-          <label class="rule-check"><input id="repRuleEdit" type="checkbox" checked /> Edit</label>
-          <label class="rule-check"><input id="repRuleMove" type="checkbox" checked /> Pindah ↑/↓</label>
-          <label class="rule-check"><input id="repRuleDelete" type="checkbox" /> Hapus</label>
-          <label class="rule-check"><input id="repRuleResetPwd" type="checkbox" /> Reset Password</label>
-        </div>
-      </form>
-
-      <div id="pwdModalStatus" class="status"></div>
-      <div class="modal-actions">
-        <button id="resetDefaultPwdBtn" class="btn btn-danger" type="button">Reset Default</button>
-        <button id="closePwdModalBtn" class="btn" type="button">Tutup</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     window.addEventListener("storage", (e) => {
       if (e.key === "yt_playlist_theme" && (e.newValue === "light" || e.newValue === "dark")) {
@@ -575,14 +430,10 @@
       getFirestore, collection, addDoc, deleteDoc, updateDoc, doc,
       query, orderBy, onSnapshot, serverTimestamp, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-    import {
-      getDatabase, ref, get, set, push, remove, onValue
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAtfFwtQaehNHl5Q1wa0qGuZ5p7RuTCKcU",
       authDomain: "playlist-95bc2.firebaseapp.com",
-      databaseURL: "https://playlist-95bc2-default-rtdb.firebaseio.com",
       projectId: "playlist-95bc2",
       storageBucket: "playlist-95bc2.firebasestorage.app",
       messagingSenderId: "83882584402",
@@ -592,55 +443,8 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const rtdb = getDatabase(app);
     const colRef = collection(db, "playlist_items");
-    const authPasswordsRef = ref(rtdb, "playlist_auth/passwords");
 
-    const SESSION_KEY = "edit_playlist_session_v6";
-    const FULL_RULES = {
-      canAdd: true,
-      canEdit: true,
-      canMove: true,
-      canDelete: true,
-      canResetPassword: true,
-      canManagePasswords: true
-    };
-
-    const themeToggleBtn = document.getElementById("themeToggleBtn");
-    const themeIcon = document.getElementById("themeIcon");
-    const resetPwdBtn = document.getElementById("resetPwdBtn");
-    const lockSessionBtn = document.getElementById("lockSessionBtn");
-    const lockScreen = document.getElementById("lockScreen");
-    const editorApp = document.getElementById("editorApp");
-    const loginForm = document.getElementById("loginForm");
-    const loginPwdInput = document.getElementById("loginPwdInput");
-    const loginStatus = document.getElementById("loginStatus");
-
-    const pwdModal = document.getElementById("pwdModal");
-    const pwdListBox = document.getElementById("pwdListBox");
-    const addPwdForm = document.getElementById("addPwdForm");
-    const newPwdInput = document.getElementById("newPwdInput");
-    const addRuleAdd = document.getElementById("addRuleAdd");
-    const addRuleEdit = document.getElementById("addRuleEdit");
-    const addRuleMove = document.getElementById("addRuleMove");
-    const addRuleDelete = document.getElementById("addRuleDelete");
-    const addRuleResetPwd = document.getElementById("addRuleResetPwd");
-
-    const replacePwdForm = document.getElementById("replacePwdForm");
-    const replaceTargetSelect = document.getElementById("replaceTargetSelect");
-    const replacePwdInput = document.getElementById("replacePwdInput");
-    const repRulesBox = document.getElementById("repRulesBox");
-    const repRuleAdd = document.getElementById("repRuleAdd");
-    const repRuleEdit = document.getElementById("repRuleEdit");
-    const repRuleMove = document.getElementById("repRuleMove");
-    const repRuleDelete = document.getElementById("repRuleDelete");
-    const repRuleResetPwd = document.getElementById("repRuleResetPwd");
-
-    const pwdModalStatus = document.getElementById("pwdModalStatus");
-    const resetDefaultPwdBtn = document.getElementById("resetDefaultPwdBtn");
-    const closePwdModalBtn = document.getElementById("closePwdModalBtn");
-
-    const addCard = document.getElementById("addCard");
     const addForm = document.getElementById("addForm");
     const titleInput = document.getElementById("titleInput");
     const urlInput = document.getElementById("urlInput");
@@ -651,6 +455,8 @@
     const searchInput = document.getElementById("searchInput");
     const clearSearchBtn = document.getElementById("clearSearchBtn");
     const listContainer = document.getElementById("listContainer");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const themeIcon = document.getElementById("themeIcon");
 
     const editModal = document.getElementById("editModal");
     const editForm = document.getElementById("editForm");
@@ -664,323 +470,6 @@
 
     let editingDocId = null;
     let lastGlowVideoId = null;
-    let passwordEntries = [];
-    let hasLoadedPasswordsOnce = false;
-    let firestoreUnsub = null;
-    let sessionAuth = null; // { id, isPrimary, version }
-
-    function rulesForEntry(index) {
-      if (index === 0) return { ...FULL_RULES };
-      const entry = passwordEntries[index];
-      const r = entry && entry.rawRules && typeof entry.rawRules === "object" ? entry.rawRules : {};
-      const canResetPassword = Boolean(r.canResetPassword ?? r.canManagePasswords);
-      return {
-        canAdd: Boolean(r.canAdd),
-        canEdit: Boolean(r.canEdit),
-        canMove: Boolean(r.canMove),
-        canDelete: Boolean(r.canDelete),
-        canResetPassword,
-        canManagePasswords: canResetPassword
-      };
-    }
-
-    function getActiveRules() {
-      if (!sessionAuth) return null;
-      const idx = passwordEntries.findIndex((p) => p.id === sessionAuth.id);
-      if (idx === -1) return null;
-      const entry = passwordEntries[idx];
-      if (entry.version !== sessionAuth.version) {
-        return null;
-      }
-      return rulesForEntry(idx);
-    }
-
-    function formatRulesLabel(rules) {
-      const list = [];
-      if (rules.canAdd) list.push("Tambah");
-      if (rules.canEdit) list.push("Edit");
-      if (rules.canMove) list.push("Pindah ↑/↓");
-      if (rules.canDelete) list.push("Hapus");
-      if (rules.canResetPassword || rules.canManagePasswords) list.push("Reset Token");
-      return list.length ? list.join(" • ") : "Lihat saja";
-    }
-
-    function applySessionPermissions(forcedLogoutReason = "") {
-      const rules = getActiveRules();
-      const unlocked = Boolean(rules);
-
-      if (sessionAuth && !unlocked && hasLoadedPasswordsOnce) {
-        sessionAuth = null;
-        sessionStorage.removeItem(SESSION_KEY);
-        loginStatus.textContent = forcedLogoutReason || "Token direset. Silakan login ulang.";
-        loginStatus.classList.add("err");
-      }
-
-      lockScreen.classList.toggle("hidden", unlocked);
-      editorApp.classList.toggle("hidden", !unlocked);
-      lockSessionBtn.classList.toggle("hidden", !unlocked);
-      resetPwdBtn.classList.toggle("hidden", !(unlocked && (rules.canResetPassword || rules.canManagePasswords)));
-      addCard.classList.toggle("hidden", !(unlocked && rules.canAdd));
-
-      if (unlocked) {
-        startFirestoreListener();
-        renderEditList();
-      } else {
-        if (firestoreUnsub) { firestoreUnsub(); firestoreUnsub = null; }
-        closePwdModal();
-        closeEditModal();
-      }
-    }
-
-    function setSessionAuth(authOrNull, reason = "") {
-      sessionAuth = authOrNull;
-      if (authOrNull) {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(authOrNull));
-        loginStatus.textContent = "";
-        loginStatus.classList.remove("err");
-      } else {
-        sessionStorage.removeItem(SESSION_KEY);
-      }
-      applySessionPermissions(reason);
-    }
-
-    function setPwdStatus(msg, isErr = false) {
-      pwdModalStatus.textContent = msg;
-      pwdModalStatus.classList.toggle("err", isErr);
-    }
-
-    async function ensureDefaultPassword() {
-      const snap = await get(authPasswordsRef);
-      if (!snap.exists() || !snap.val()) {
-        const firstRef = push(authPasswordsRef);
-        await set(firstRef, {
-          value: DEFAULT_PWD,
-          rules: { ...FULL_RULES },
-          version: 1,
-          createdAt: Date.now()
-        });
-      }
-    }
-
-    function syncReplaceFormFromSelected() {
-      const idx = passwordEntries.findIndex((p) => p.id === replaceTargetSelect.value);
-      if (idx === -1) return;
-      const isPrimary = idx === 0;
-      const rules = rulesForEntry(idx);
-      repRuleAdd.checked = rules.canAdd;
-      repRuleEdit.checked = rules.canEdit;
-      repRuleMove.checked = rules.canMove;
-      repRuleDelete.checked = rules.canDelete;
-      repRuleResetPwd.checked = rules.canResetPassword;
-      repRulesBox.classList.toggle("hidden", isPrimary);
-    }
-
-    function renderPasswordManager() {
-      if (passwordEntries.length === 0) {
-        pwdListBox.innerHTML = `<div class="empty-msg">Belum ada password tersimpan.</div>`;
-        replaceTargetSelect.innerHTML = "";
-        return;
-      }
-
-      const prevSelected = replaceTargetSelect.value;
-      pwdListBox.innerHTML = "";
-      replaceTargetSelect.innerHTML = "";
-
-      passwordEntries.forEach((entry, idx) => {
-        const isPrimary = idx === 0;
-        const rules = rulesForEntry(idx);
-
-        const opt = document.createElement("option");
-        opt.value = entry.id;
-        opt.textContent = isPrimary ? `Password #1 (Utama) • ${entry.value}` : `Password #${idx + 1} • ${entry.value}`;
-        replaceTargetSelect.appendChild(opt);
-
-        const row = document.createElement("div");
-        row.className = "pwd-row";
-
-        const meta = document.createElement("div");
-        meta.className = "pwd-meta";
-
-        const chip = document.createElement("span");
-        chip.className = "pwd-chip";
-        chip.textContent = isPrimary ? `#1 (Utama) • ${entry.value}` : `#${idx + 1} • ${entry.value}`;
-
-        const badges = document.createElement("span");
-        badges.className = "pwd-badges";
-        badges.textContent = `Rules: ${formatRulesLabel(rules)} • v${entry.version}`;
-        meta.append(chip, badges);
-
-        const actions = document.createElement("div");
-        actions.className = "pwd-actions";
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "btn btn-sm btn-danger";
-        delBtn.textContent = "Hapus";
-        delBtn.disabled = isPrimary || passwordEntries.length <= 1;
-        delBtn.addEventListener("click", async () => {
-          try {
-            await remove(ref(rtdb, `playlist_auth/passwords/${entry.id}`));
-            setPwdStatus("Token dihapus (sesi aktifnya otomatis logout).");
-          } catch (err) {
-            setPwdStatus(`Gagal hapus: ${err.message}`, true);
-          }
-        });
-
-        actions.appendChild(delBtn);
-        row.append(meta, actions);
-        pwdListBox.appendChild(row);
-      });
-
-      if (prevSelected && passwordEntries.some((p) => p.id === prevSelected)) {
-        replaceTargetSelect.value = prevSelected;
-      }
-      syncReplaceFormFromSelected();
-    }
-
-    replaceTargetSelect.addEventListener("change", syncReplaceFormFromSelected);
-
-    function openPwdModal() {
-      const rules = getActiveRules();
-      if (!(rules?.canResetPassword || rules?.canManagePasswords)) return;
-      setPwdStatus("");
-      newPwdInput.value = "";
-      replacePwdInput.value = "";
-      renderPasswordManager();
-      pwdModal.classList.add("open");
-      pwdModal.setAttribute("aria-hidden", "false");
-    }
-
-    function closePwdModal() {
-      pwdModal.classList.remove("open");
-      pwdModal.setAttribute("aria-hidden", "true");
-    }
-
-    resetPwdBtn.addEventListener("click", openPwdModal);
-    closePwdModalBtn.addEventListener("click", closePwdModal);
-    pwdModal.addEventListener("click", (e) => { if (e.target === pwdModal) closePwdModal(); });
-
-    addPwdForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const activeRules = getActiveRules();
-      if (!(activeRules?.canResetPassword || activeRules?.canManagePasswords)) return;
-      const val = newPwdInput.value.trim();
-      if (!val) return;
-      const canResetPassword = addRuleResetPwd.checked;
-      const rules = {
-        canAdd: addRuleAdd.checked,
-        canEdit: addRuleEdit.checked,
-        canMove: addRuleMove.checked,
-        canDelete: addRuleDelete.checked,
-        canResetPassword,
-        canManagePasswords: canResetPassword
-      };
-      try {
-        const newRef = push(authPasswordsRef);
-        await set(newRef, { value: val, rules, version: 1, createdAt: Date.now() });
-        newPwdInput.value = "";
-        setPwdStatus(`Password "${val}" ditambahkan.`);
-      } catch (err) {
-        setPwdStatus(`Gagal menambah password: ${err.message}`, true);
-      }
-    });
-
-    replacePwdForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const activeRules = getActiveRules();
-      if (!(activeRules?.canResetPassword || activeRules?.canManagePasswords)) return;
-      const targetId = replaceTargetSelect.value;
-      const val = replacePwdInput.value.trim();
-      const targetIdx = passwordEntries.findIndex((p) => p.id === targetId);
-      if (targetIdx === -1 || !val) return;
-      const targetEntry = passwordEntries[targetIdx];
-      const nextVersion = Number(targetEntry.version || 1) + 1;
-      const canResetPassword = repRuleResetPwd.checked;
-      const rules = targetIdx === 0
-        ? { ...FULL_RULES }
-        : {
-            canAdd: repRuleAdd.checked,
-            canEdit: repRuleEdit.checked,
-            canMove: repRuleMove.checked,
-            canDelete: repRuleDelete.checked,
-            canResetPassword,
-            canManagePasswords: canResetPassword
-          };
-      try {
-        await set(ref(rtdb, `playlist_auth/passwords/${targetId}`), {
-          value: val,
-          rules,
-          version: nextVersion,
-          revokedAt: Date.now(),
-          createdAt: targetEntry.createdAt || Date.now()
-        });
-        replacePwdInput.value = "";
-      } catch (err) {
-        setPwdStatus(`Gagal mengganti password: ${err.message}`, true);
-      }
-    });
-
-    resetDefaultPwdBtn.addEventListener("click", async () => {
-      const activeRules = getActiveRules();
-      if (!(activeRules?.canResetPassword || activeRules?.canManagePasswords)) return;
-      try {
-        const firstRef = push(authPasswordsRef);
-        await set(authPasswordsRef, {
-          [firstRef.key]: { value: DEFAULT_PWD, rules: { ...FULL_RULES }, version: 1, createdAt: Date.now() }
-        });
-      } catch (err) {
-        setPwdStatus(`Gagal reset: ${err.message}`, true);
-      }
-    });
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const inputVal = loginPwdInput.value.trim();
-      loginStatus.textContent = "Memeriksa Token...";
-      loginStatus.classList.remove("err");
-      try {
-        await ensureDefaultPassword();
-        const matchedIdx = passwordEntries.findIndex((p) => p.value === inputVal);
-        if (matchedIdx !== -1) {
-          const matched = passwordEntries[matchedIdx];
-          loginPwdInput.value = "";
-          setSessionAuth({ id: matched.id, isPrimary: matchedIdx === 0, version: matched.version });
-        } else {
-          loginStatus.textContent = "Token salah.";
-          loginStatus.classList.add("err");
-        }
-      } catch (err) {
-        loginStatus.textContent = `Gagal cek RTDB: ${err.message}`;
-        loginStatus.classList.add("err");
-      }
-    });
-
-    lockSessionBtn.addEventListener("click", () => setSessionAuth(null));
-
-    onValue(authPasswordsRef, async (snap) => {
-      const raw = snap.val();
-      if (!raw) {
-        await ensureDefaultPassword();
-        return;
-      }
-      passwordEntries = Object.entries(raw)
-        .map(([id, item]) => ({
-          id,
-          value: typeof item === "string" ? item : String(item?.value || ""),
-          rawRules: item && typeof item === "object" ? item.rules : null,
-          version: Number(item?.version || 1),
-          createdAt: Number(item?.createdAt || 0)
-        }))
-        .filter((x) => x.value.length > 0)
-        .sort((a, b) => a.createdAt - b.createdAt);
-
-      hasLoadedPasswordsOnce = true;
-
-      if (pwdModal.classList.contains("open")) renderPasswordManager();
-      if (sessionAuth) applySessionPermissions("Token ini telah direset. Silakan login ulang.");
-    }, (err) => {
-      setPwdStatus(`RTDB error: ${err.message}`, true);
-    });
 
     function toneRgbForLightTheme(r, g, b) {
       const rn = r / 255, gn = g / 255, bn = b / 255;
@@ -1155,7 +644,6 @@
     }
 
     async function swapOrder(indexA, indexB) {
-      if (!getActiveRules()?.canMove) return;
       if (isSavingOrder || indexA < 0 || indexB < 0 || indexA >= latestItems.length || indexB >= latestItems.length) return;
       isSavingOrder = true;
       statusText.textContent = "Menyimpan urutan...";
@@ -1180,7 +668,6 @@
     }
 
     function openEditModal(item) {
-      if (!getActiveRules()?.canEdit) return;
       editingDocId = item.id;
       editTitleInput.value = item.title || item.videoId || "";
       const initialUrl = item.url || (item.videoId ? `https://www.youtube.com/watch?v=${item.videoId}` : "");
@@ -1236,7 +723,7 @@
 
     editForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!editingDocId || !getActiveRules()?.canEdit) return;
+      if (!editingDocId) return;
       const newTitle = editTitleInput.value.trim();
       const newUrl = editUrlInput.value.trim();
       const newVideoId = extractVideoId(newUrl);
@@ -1256,7 +743,6 @@
 
     addForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!getActiveRules()?.canAdd) return;
       const customTitle = titleInput.value.trim();
       const rawUrl = urlInput.value.trim();
       const videoId = extractVideoId(rawUrl);
@@ -1283,8 +769,6 @@
     });
 
     function renderEditList() {
-      const rules = getActiveRules();
-      if (!rules) return;
       const rawQuery = searchInput.value.trim();
       const keyword = rawQuery.toLowerCase();
       const numberQuery = parseNumberQuery(rawQuery);
@@ -1340,64 +824,52 @@
         const right = document.createElement("div");
         right.className = "item-right";
 
-        if (rules.canMove) {
-          const orderGroup = document.createElement("div");
-          orderGroup.className = "order-group";
-          const upBtn = document.createElement("button");
-          upBtn.className = "move-btn";
-          upBtn.type = "button";
-          upBtn.textContent = "↑";
-          upBtn.disabled = realIdx === 0;
-          upBtn.addEventListener("click", () => swapOrder(realIdx, realIdx - 1));
+        const orderGroup = document.createElement("div");
+        orderGroup.className = "order-group";
+        const upBtn = document.createElement("button");
+        upBtn.className = "move-btn";
+        upBtn.type = "button";
+        upBtn.textContent = "↑";
+        upBtn.disabled = realIdx === 0;
+        upBtn.addEventListener("click", () => swapOrder(realIdx, realIdx - 1));
 
-          const downBtn = document.createElement("button");
-          downBtn.className = "move-btn";
-          downBtn.type = "button";
-          downBtn.textContent = "↓";
-          downBtn.disabled = realIdx === latestItems.length - 1;
-          downBtn.addEventListener("click", () => swapOrder(realIdx, realIdx + 1));
-          orderGroup.append(upBtn, downBtn);
-          right.appendChild(orderGroup);
-        }
+        const downBtn = document.createElement("button");
+        downBtn.className = "move-btn";
+        downBtn.type = "button";
+        downBtn.textContent = "↓";
+        downBtn.disabled = realIdx === latestItems.length - 1;
+        downBtn.addEventListener("click", () => swapOrder(realIdx, realIdx + 1));
+        orderGroup.append(upBtn, downBtn);
 
-        if (rules.canEdit) {
-          const editBtn = document.createElement("button");
-          editBtn.className = "btn";
-          editBtn.type = "button";
-          editBtn.textContent = "Edit Judul & Link";
-          editBtn.addEventListener("click", () => openEditModal(data));
-          right.appendChild(editBtn);
-        }
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn";
+        editBtn.type = "button";
+        editBtn.textContent = "Edit Judul & Link";
+        editBtn.addEventListener("click", () => openEditModal(data));
 
-        if (rules.canDelete) {
-          const delBtn = document.createElement("button");
-          delBtn.className = "btn";
-          delBtn.type = "button";
-          delBtn.textContent = "Hapus";
-          delBtn.addEventListener("click", async () => {
-            await deleteDoc(doc(db, "playlist_items", data.id));
-            const sisa = latestItems.filter((item) => item.id !== data.id);
-            try { await persistOrder(sisa); } catch (_) {}
-          });
-          right.appendChild(delBtn);
-        }
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn";
+        delBtn.type = "button";
+        delBtn.textContent = "Hapus";
+        delBtn.addEventListener("click", async () => {
+          await deleteDoc(doc(db, "playlist_items", data.id));
+          const sisa = latestItems.filter((item) => item.id !== data.id);
+          try { await persistOrder(sisa); } catch (_) {}
+        });
 
-        right.appendChild(createTrackLogo());
+        right.append(orderGroup, editBtn, delBtn, createTrackLogo());
         row.append(left, right);
         listContainer.appendChild(row);
       });
     }
 
-    function startFirestoreListener() {
-      if (firestoreUnsub) return;
-      const q = query(colRef, orderBy("createdAt", "asc"));
-      firestoreUnsub = onSnapshot(q, (snapshot) => {
-        latestItems = snapshot.empty ? [] : sortDocs(snapshot);
-        renderEditList();
-      }, (err) => {
-        listContainer.innerHTML = `<div style="color:#dc2626;">Gagal memuat playlist: ${err.message}</div>`;
-      });
-    }
+    const q = query(colRef, orderBy("createdAt", "asc"));
+    onSnapshot(q, (snapshot) => {
+      latestItems = snapshot.empty ? [] : sortDocs(snapshot);
+      renderEditList();
+    }, (err) => {
+      listContainer.innerHTML = `<div style="color:#dc2626;">Gagal memuat playlist: ${err.message}</div>`;
+    });
 
     searchInput.addEventListener("input", renderEditList);
     clearSearchBtn.addEventListener("click", () => {
@@ -1405,24 +877,6 @@
       searchInput.focus();
       renderEditList();
     });
-
-    let restoredAuth = null;
-    try {
-      const rawSession = sessionStorage.getItem(SESSION_KEY);
-      if (rawSession) {
-        const parsed = JSON.parse(rawSession);
-        if (parsed && typeof parsed.id === "string") {
-          restoredAuth = {
-            id: parsed.id,
-            isPrimary: Boolean(parsed.isPrimary),
-            version: Number(parsed.version || 1)
-          };
-        }
-      }
-    } catch (_) {}
-
-    ensureDefaultPassword().catch(() => {});
-    setSessionAuth(restoredAuth);
   </script>
 </body>
 </html>
