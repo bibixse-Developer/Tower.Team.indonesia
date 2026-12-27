@@ -246,6 +246,35 @@
     .item-title { font-weight: 500; font-size: 0.96rem; word-break: break-word; }
     .item-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .order-group { display: inline-flex; gap: 6px; align-items: center; }
+    .order-input {
+      width: 58px;
+      min-width: 58px;
+      height: 34px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+      flex: 0 0 auto;
+    }
+    .order-go-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .order-go-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .move-btn {
       width: 34px;
       height: 34px;
@@ -643,15 +672,25 @@
       await batch.commit();
     }
 
-    async function swapOrder(indexA, indexB) {
-      if (isSavingOrder || indexA < 0 || indexB < 0 || indexA >= latestItems.length || indexB >= latestItems.length) return;
+    async function moveOrderTo(fromIndex, targetNoInput) {
+      if (isSavingOrder || fromIndex < 0 || fromIndex >= latestItems.length) return;
+      const parsed = Number.parseInt(String(targetNoInput).trim(), 10);
+      if (!Number.isFinite(parsed)) {
+        statusText.textContent = "Masukkan nomor urut yang valid.";
+        return;
+      }
+      const targetNo = Math.max(1, Math.min(latestItems.length, parsed));
+      const toIndex = targetNo - 1;
+      if (fromIndex === toIndex) return;
+
       isSavingOrder = true;
-      statusText.textContent = "Menyimpan urutan...";
+      statusText.textContent = `Memindahkan ke no. ${targetNo}...`;
       const reordered = [...latestItems];
-      [reordered[indexA], reordered[indexB]] = [reordered[indexB], reordered[indexA]];
+      const [moved] = reordered.splice(fromIndex, 1);
+      reordered.splice(toIndex, 0, moved);
       try {
         await persistOrder(reordered);
-        statusText.textContent = "Urutan tersimpan.";
+        statusText.textContent = `Dipindahkan ke no. ${targetNo}.`;
       } catch (err) {
         statusText.textContent = `Gagal menyimpan urutan: ${err.message}`;
       } finally {
@@ -826,20 +865,43 @@
 
         const orderGroup = document.createElement("div");
         orderGroup.className = "order-group";
+
+        const orderInput = document.createElement("input");
+        orderInput.className = "order-input";
+        orderInput.type = "number";
+        orderInput.min = "1";
+        orderInput.max = String(latestItems.length);
+        orderInput.value = String(noUrut);
+        orderInput.setAttribute("aria-label", `Pindahkan posisi ${displayTitle}`);
+        orderInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            moveOrderTo(realIdx, orderInput.value);
+          }
+        });
+
+        const goBtn = document.createElement("button");
+        goBtn.className = "order-go-btn";
+        goBtn.type = "button";
+        goBtn.textContent = "Pindah";
+        goBtn.disabled = latestItems.length < 2;
+        goBtn.addEventListener("click", () => moveOrderTo(realIdx, orderInput.value));
+
         const upBtn = document.createElement("button");
         upBtn.className = "move-btn";
         upBtn.type = "button";
         upBtn.textContent = "↑";
         upBtn.disabled = realIdx === 0;
-        upBtn.addEventListener("click", () => swapOrder(realIdx, realIdx - 1));
+        upBtn.addEventListener("click", () => moveOrderTo(realIdx, noUrut - 1));
 
         const downBtn = document.createElement("button");
         downBtn.className = "move-btn";
         downBtn.type = "button";
         downBtn.textContent = "↓";
         downBtn.disabled = realIdx === latestItems.length - 1;
-        downBtn.addEventListener("click", () => swapOrder(realIdx, realIdx + 1));
-        orderGroup.append(upBtn, downBtn);
+        downBtn.addEventListener("click", () => moveOrderTo(realIdx, noUrut + 1));
+
+        orderGroup.append(orderInput, goBtn, upBtn, downBtn);
 
         const editBtn = document.createElement("button");
         editBtn.className = "btn";
