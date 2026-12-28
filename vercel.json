@@ -2,6 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/Bibixse/Playlist/:no(\\d+)", "destination": "/Bibixse/Playlist" },
     { "source": "/(.*)", "destination": "/404.html" }
   ]
 }
