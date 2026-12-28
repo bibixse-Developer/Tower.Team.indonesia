@@ -1054,6 +1054,59 @@
     let hasAdvancedForCurrentVideo = false, isScrubbingSeek = false, lockedSeekSec = null, seekCooldownUntil = 0, knownDurationSec = 0;
     let seekStreakCount = 0, seekStreakDir = 0, seekStreakResetTimer = null;
 
+    const playlistBasePath = getPlaylistBasePath(window.location.pathname);
+    let pendingUrlTrackNo = parseTrackNoFromPath(window.location.pathname);
+    let hasAutoPlayedFromUrl = false;
+
+    function getPlaylistBasePath(pathname) {
+      const cleaned = String(pathname || "").replace(/\/+$/, "");
+      const withoutTrack = cleaned.replace(/\/\d+$/, "");
+      return withoutTrack || "/Bibixse/Playlist";
+    }
+
+    function parseTrackNoFromPath(pathname) {
+      const cleaned = String(pathname || "").replace(/\/+$/, "");
+      const m = cleaned.match(/\/(\d+)$/);
+      if (!m) return null;
+      const num = Number.parseInt(m[1], 10);
+      return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    function getTrackNoByVideoId(videoId) {
+      const idx = allItems.findIndex((item) => normalizeVideoId(item.videoId || item.url) === videoId);
+      return idx === -1 ? null : idx + 1;
+    }
+
+    function syncUrlToTrackNo(trackNo, usePush = false) {
+      if (!trackNo) return;
+      const targetPath = `${playlistBasePath}/${trackNo}`;
+      if (window.location.pathname === targetPath) return;
+      try {
+        if (usePush) history.pushState({ trackNo }, "", targetPath);
+        else history.replaceState({ trackNo }, "", targetPath);
+      } catch (_) {}
+    }
+
+    function tryAutoPlayFromUrl() {
+      if (hasAutoPlayedFromUrl || !pendingUrlTrackNo || allItems.length === 0) return;
+      const idx = pendingUrlTrackNo - 1;
+      if (idx < 0 || idx >= allItems.length) return;
+      hasAutoPlayedFromUrl = true;
+      const item = allItems[idx];
+      const vid = normalizeVideoId(item.videoId || item.url);
+      if (vid) playTrack(vid, item.title || vid || "Judul tidak tersedia", false);
+    }
+
+    window.addEventListener("popstate", () => {
+      const num = parseTrackNoFromPath(window.location.pathname);
+      if (!num || num < 1 || num > allItems.length) return;
+      const item = allItems[num - 1];
+      const vid = normalizeVideoId(item.videoId || item.url);
+      if (vid && vid !== activeVideoId) {
+        playTrack(vid, item.title || vid || "Judul tidak tersedia", false);
+      }
+    });
+
     function formatTimeSec(sec) {
       const total = Math.max(0, Math.floor(Number(sec) || 0));
       const hrs = Math.floor(total / 3600);
@@ -1350,6 +1403,8 @@
       if (!cleanId) return;
       activeVideoId = cleanId;
       activeTitle = title;
+      const trackNo = getTrackNoByVideoId(cleanId);
+      if (trackNo) syncUrlToTrackNo(trackNo, false);
       updateTrackBorderGlow(cleanId);
       if (!fromErrorSkip) consecutiveErrorSkips = 0;
       hideEmbedError();
@@ -1498,6 +1553,7 @@
     onSnapshot(q, (snapshot) => {
       allItems = snapshot.empty ? [] : sortDocs(snapshot);
       renderTracks();
+      tryAutoPlayFromUrl();
     }, (err) => {
       trackList.innerHTML = `<div style="color:#dc2626;">Gagal memuat playlist: ${err.message}</div>`;
     });
